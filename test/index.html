@@ -431,6 +431,7 @@ label.ck input{width:24px;height:24px;flex:none}
     <p style="margin:12px 0 4px"><b data-t="lenTitle"></b></p>
     <div class="chips" id="lenChips"></div>
     <div id="examSet"></div>
+    <div id="rotSet"></div>
     <div style="margin-top:8px">
       <label class="ck"><input type="checkbox" id="ckSound"><span data-t="sound"></span></label>
       <label class="ck"><input type="checkbox" id="ckVib"><span data-t="vib"></span></label>
@@ -728,10 +729,12 @@ da:{
 
 /* ================= STATE ================= */
 const IS_TEST=/\/test\//.test(location.pathname), IS_ACAD=/\/academia\//.test(location.pathname);
-const LS=IS_TEST?'mateMagie_test':IS_ACAD?'academia_v1':'mateMagie_v1', BK=LS+'_backup';
+/* Mate-Magie = aceeași aplicație, DOAR matematică (fără citit, diktat, enciclopedie, natur/teknologi, fizică) */
+const MATH_ONLY=/\/mate_magie\//.test(location.pathname);
+const LS=IS_TEST?(MATH_ONLY?'mateMagieMath_test':'mateMagie_test'):IS_ACAD?'academia_v1':'mateMagie_v1', BK=LS+'_backup';
 // versiunea de test pornește cu o COPIE a progresului adevărat (doar citire)
 /* prima deschidere: preia (doar citește) progresul existent; aplicația Mate-Magie nu e modificată */
-if(IS_TEST||IS_ACAD){try{const src=IS_TEST&&localStorage.getItem('academia_v1')?'academia_v1':'mateMagie_v1';if(!localStorage.getItem(LS)&&localStorage.getItem(src))localStorage.setItem(LS,localStorage.getItem(src));}catch(e){}}
+if(IS_TEST||IS_ACAD){try{const src=IS_TEST&&!MATH_ONLY&&localStorage.getItem('academia_v1')?'academia_v1':'mateMagie_v1';if(!localStorage.getItem(LS)&&localStorage.getItem(src))localStorage.setItem(LS,localStorage.getItem(src));}catch(e){}}
 const OPS=['add','sub','mul','div','rem'];
 const LEVELS=[0,60,150,300,500,800];
 const BUDDIES=['🦊','🐱','🦄','🐼','🐸','🐧','🐶','🐉','🐰','🦋'];
@@ -998,7 +1001,7 @@ const L2=[
  ['pacha','americas',2,'🌎','ic','harvest','Pachamama','Pachamama','„Mama Pământ” în munții Anzi — zeița pământului și a recoltelor, cinstită și azi.','„Moder Jord” i Andesbjergene — jordens og høstens gudinde, som stadig æres.','În Bolivia și Peru, în august, oamenii îi mulțumesc cu mâncare și flori.','I Bolivia og Peru takker folk hende i august med mad og blomster.'],
  ['thunderbird','americas',3,'🦅','na','thunder','Pasărea-Tunet','Tordenfuglen','O pasăre uriașă din poveștile multor popoare indigene din America de Nord: bătăile aripilor ei fac tunetul.','En kæmpe fugl fra mange nordamerikanske oprindelige folks fortællinger: dens vingeslag laver torden.','Apare des în vârful stâlpilor totemici sculptați în lemn.','Den ses tit øverst på udskårne totempæle.'],
  ['shamash','worldmyth',1,'☀️','me','sun','Shamash','Shamash','Zeul Soarelui și al dreptății în Mesopotamia.','Solens og retfærdighedens gud i Mesopotamien.','Pe o piatră veche de aproape 4000 de ani, cu legile regelui Hammurabi, Shamash apare dându-i regelui legile.','På en næsten 4000 år gammel sten med kong Hammurabis love ses Shamash give kongen lovene.'],
- ['inanna','worldmyth',2,'💗','me','love','Inanna (Iștar)','Inanna (Ishtar)','Zeița iubirii și a curajului, legată de steaua dimineții — planeta Venus.','Kærlighedens og modets gudinde, forbundet med morgenstjernen — planeten Venus.','Poarta lui Iștar din Babilon, albastră, cu animale aurii, poate fi văzută azi într-un muzeu din Berlin.','Ishtarporten fra Babylon, blå med gyldne dyr, kan i dag ses på et museum i Berlin.'],
+ ['inanna','worldmyth',2,'💗','me','love','Inanna (Iștar)','Inanna (Ishtar)','Zeița iubirii și a curajului, legată de steaua dimineții — planeta Venus.','Kærlighedens og modets gudinde, forbundet med morgenstjernen — planeten Venus.','Poarta lui Iștar din Babilon, albastră, cu animale aurii, se află azi într-un muzeu din Berlin.','Ishtarporten fra Babylon, blå med gyldne dyr, står i dag på et museum i Berlin.'],
  ['enki','worldmyth',1,'🌊','me','sea','Enki','Enki','Zeul apelor dulci și al înțelepciunii.','Det ferske vands og visdommens gud.','Mesopotamia înseamnă „țara dintre râuri” — Tigru și Eufrat.','Mesopotamien betyder „landet mellem floderne” — Eufrat og Tigris.'],
  ['gilgamesh','worldmyth',3,'📜','me','hero','Ghilgameș','Gilgamesh','Un rege-erou din cea mai veche poveste scrisă din lume, de peste 4000 de ani.','En heltekonge fra verdens ældste nedskrevne fortælling, over 4000 år gammel.','Povestea a fost scrisă pe tăblițe de lut, cu semne în formă de cui.','Fortællingen blev skrevet på lertavler med kileformede tegn.'],
  ['lugh','worldmyth',1,'🌟','ce','arts','Lugh','Lugh','Zeul celt al luminii și al meșteșugurilor — știa să facă de toate.','Den keltiske gud for lys og håndværk — han kunne alting.','Sărbătoarea irlandeză a recoltei, Lughnasa, de la 1 august, îi poartă numele.','Den irske høstfest Lughnasa den 1. august er opkaldt efter ham.'],
@@ -1128,7 +1131,7 @@ const NEWITEMS=[
  I('x:amethyst','gems',1,'','Ametistul','Ametysten','Un cuarț mov. Grecii antici credeau că te ajută să ai mintea limpede.','En lilla kvarts. De gamle grækere troede, at den gav et klart hoved.',s=>gemSVG('#d9a8ff','#6a2bb0','crystal',s)),
  I('x:topaz','gems',1,'','Topazul','Topasen','Poate fi galben, albastru sau roz. Duritate 8.','Kan være gul, blå eller lyserød. Hårdhed 8.',s=>gemSVG('#ffe08a','#e08a00','drop',s)),
  I('x:opal','gems',3,'','Opalul','Opalen','Sclipește în toate culorile curcubeului când îl miști. Cele mai multe opale vin din Australia.','Glimter i alle regnbuens farver, når du drejer den. De fleste opaler kommer fra Australien.',s=>gemSVG('#b8f3ff','#ff9ad8','oval',s)),
- I('x:pearl','gems',1,'','Perla','Perlen','Singura piatră prețioasă făcută de un animal: o scoică o construiește strat cu strat.','Den eneste ædelsten, som et dyr laver: en musling bygger den lag på lag.',s=>gemSVG('#ffffff','#d9d2e6','pearl',s)),
+ I('x:pearl','gems',1,'','Perla','Perlen','O piatră prețioasă făcută de un animal: o scoică o construiește strat cu strat.','En ædelsten, som et dyr laver: en musling bygger den lag på lag.',s=>gemSVG('#ffffff','#d9d2e6','pearl',s)),
  I('x:amber','gems',2,'','Chihlimbarul','Rav','Rășină de copac veche de milioane de ani; uneori are o insectă prinsă înăuntru. Îl poți găsi pe plajele Danemarcei!','Harpiks fra træer, som er millioner af år gammel; nogle gange sidder der et insekt inden i. Du kan finde det på de danske strande!',s=>gemSVG('#ffd27a','#d07a00','amber',s)),
  I('x:jade','gems',1,'','Jadul','Jade','O piatră verde, prețuită în China de mii de ani.','En grøn sten, som man har sat højt i Kina i tusinder af år.',s=>gemSVG('#9be6b4','#2f8f5a','oval',s)),
  I('x:turquoise','gems',1,'','Turcoazul','Turkis','Albastru-verzui. Egiptenii făceau bijuterii din el acum aproximativ 5000 de ani.','Blågrøn. Egypterne lavede smykker af den for omkring 5000 år siden.',s=>gemSVG('#8ff0e6','#1aa39a','nugget',s)),
@@ -1232,7 +1235,7 @@ const L3=[
  ['london','cities',1,'🕰️','gb',null,'Londra','London','Capitala Regatului Unit.','Storbritanniens hovedstad.','Big Ben nu e turnul, ci clopotul cel mare din el!','Big Ben er ikke tårnet, men den store klokke inden i det!'],
  ['paris','cities',2,'🥐','fr',null,'Paris','Paris','Capitala Franței, numită „Orașul luminilor”.','Frankrigs hovedstad, „Lysets by”.','Luvrul e cel mai vizitat muzeu de artă din lume; acolo e și Mona Lisa.','Louvre er verdens mest besøgte kunstmuseum; her hænger også Mona Lisa.'],
  ['athens','cities',1,'🦉','grc',null,'Atena','Athen','Capitala Greciei, unul dintre cele mai vechi orașe din lume.','Grækenlands hovedstad og en af verdens ældste byer.','Orașul poartă numele zeiței Atena; pe monedele vechi era bufnița ei.','Byen er opkaldt efter gudinden Athene; på de gamle mønter var hendes ugle.'],
- ['tokyo','cities',2,'🗼','jpn',null,'Tokyo','Tokyo','Capitala Japoniei; împreună cu orașele din jur e cea mai mare zonă urbană din lume.','Japans hovedstad; sammen med byerne omkring er det verdens største byområde.','Trenurile rapide Shinkansen au în medie întârzieri de mai puțin de un minut.','Højhastighedstogene Shinkansen er i gennemsnit mindre end et minut forsinkede.'],
+ ['tokyo','cities',2,'🗼','jpn',null,'Tokyo','Tokyo','Capitala Japoniei; împreună cu orașele din jur e una dintre cele mai mari zone urbane din lume.','Japans hovedstad; sammen med byerne omkring er det et af verdens største byområder.','Trenurile rapide Shinkansen au în medie întârzieri de mai puțin de un minut.','Højhastighedstogene Shinkansen er i gennemsnit mindre end et minut forsinkede.'],
  ['newyork','cities',2,'🍎','us',null,'New York','New York','Cel mai mare oraș din SUA.','USA’s største by.','E poreclit „Big Apple” — Mărul cel Mare.','Den har kælenavnet „Big Apple” — Det Store Æble.'],
  ['rio','cities',1,'🎭','br',null,'Rio de Janeiro','Rio de Janeiro','Un oraș din Brazilia, între munți și ocean.','En by i Brasilien mellem bjerge og hav.','Carnavalul din Rio e unul dintre cele mai mari festivaluri din lume.','Karnevallet i Rio er en af verdens største fester.'],
  ['cairo','cities',1,'🐪','egy',null,'Cairo','Kairo','Capitala Egiptului, lângă Nil și aproape de piramidele de la Giza.','Egyptens hovedstad ved Nilen og tæt på pyramiderne i Giza.','Este unul dintre cele mai mari orașe din Africa.','Den er en af Afrikas største byer.'],
@@ -1262,7 +1265,229 @@ ARTICLES.da.push(['🐺 Dakerne — rumænernes forfædre',`<p>For over 2000 år
 
 LORE_ITEMS.forEach(it=>{const u=UNX[it.id];if(u){it.uro=u[0];it.uda=u[1];}});
 NEWITEMS.forEach(it=>{const x=XTRA[it.id];if(x){it.cu=x[0];it.th=x[1];it.kro=x[2];it.kda=x[3];}});
-const CITEMS=[...ANIMALS,...NEWITEMS,...LORE_ITEMS,...LORE2_ITEMS];
+/* ======================================================================
+   FIZICĂ PRIN JOACĂ / FYSIK FOR SJOV — 12 obiecte noi, fiecare cu un mic
+   experiment animat și o întrebare (o singură dată +5 ⭐). Nu schimbă nimic
+   din progresul salvat: se adaugă doar S.labQ (întrebările deja rezolvate).
+   ====================================================================== */
+SERIES.physics={e:'🔬',ro:'Fizică prin joacă',da:'Fysik for sjov'};
+SERIES_ACH.physics=['Mica fiziciană','Lille fysiker'];
+const PH=(id,r,ic,ro,da,fro,fda,kro,kda,qro,qda)=>({id:'x:ph_'+id,lab:id,s:'physics',r,ic,ro,da,fro,fda,kro,kda,qro,qda});
+const PHYS_ITEMS=[
+ PH('friction',0,'🛷','Frecarea','Gnidning',
+  'Când două suprafețe se freacă una de alta, ele frânează mișcarea. Pe gheață frecarea e mică, de aceea aluneci. Pe covor e mare, de aceea te oprești repede.',
+  'Når to overflader gnider mod hinanden, bremser de bevægelsen. På is er gnidningen lille, derfor glider man. På et tæppe er den stor, derfor stopper man hurtigt.',
+  'Freacă-ți palmele repede una de alta: se încălzesc! Frecarea face căldură.',
+  'Gnid hænderne hurtigt mod hinanden: de bliver varme! Gnidning laver varme.',
+  ['Unde alunecă cel mai departe o sanie, dacă o împingi la fel de tare?','pe gheață','pe covor','pe nisip'],
+  ['Hvor glider en kælk længst, hvis du skubber lige hårdt?','på is','på et tæppe','på sand']),
+ PH('magnet',1,'🧲','Magnetul','Magneten',
+  'Magnetul atrage lucrurile din fier și oțel, dar nu lemnul, plasticul sau hârtia. Fiecare magnet are doi poli: nord și sud.',
+  'En magnet tiltrækker ting af jern og stål, men ikke træ, plastik eller papir. Hver magnet har to poler: nord og syd.',
+  'Doi poli la fel se resping, doi poli diferiți se atrag. Încearcă cu doi magneți!',
+  'To ens poler frastøder hinanden, to forskellige poler tiltrækker hinanden. Prøv med to magneter!',
+  ['Ce atrage un magnet?','o agrafă de oțel','o lingură de lemn','o radieră'],
+  ['Hvad tiltrækker en magnet?','en papirclips af stål','en træske','et viskelæder']),
+ PH('float',1,'🚢','Plutirea','Opdrift',
+  'Apa împinge în sus tot ce pui în ea. Dacă un lucru e mai ușor decât apa pe care o dă la o parte, plutește. Dacă e mai greu, se scufundă.',
+  'Vandet skubber opad på alt, hvad du putter i det. Hvis en ting er lettere end det vand, den skubber til side, flyder den. Er den tungere, synker den.',
+  'O navă uriașă din oțel plutește pentru că e goală pe dinăuntru și dă la o parte foarte multă apă.',
+  'Et kæmpe skib af stål flyder, fordi det er hult indeni og skubber rigtig meget vand til side.',
+  ['De ce plutește o navă grea din oțel?','e goală pe dinăuntru și dă la o parte multă apă','oțelul e mai ușor decât apa','pentru că are motor'],
+  ['Hvorfor flyder et tungt skib af stål?','det er hult indeni og skubber meget vand til side','stål er lettere end vand','fordi det har en motor']),
+ PH('reaction',1,'🎈','Acțiune și reacțiune','Aktion og reaktion',
+  'Când împingi ceva într-o parte, te împinge și el înapoi, în partea cealaltă. Un balon din care iese aerul zboară în direcția opusă aerului.',
+  'Når du skubber til noget i én retning, skubber det dig tilbage i den modsatte retning. En ballon, som luften slipper ud af, flyver den modsatte vej af luften.',
+  'Rachetele zboară la fel: aruncă gaze fierbinți în jos și sunt împinse în sus.',
+  'Raketter flyver på samme måde: de skyder varme gasser nedad og bliver skubbet opad.',
+  ['Aerul iese din balon spre stânga. Încotro zboară balonul?','spre dreapta','spre stânga','stă pe loc'],
+  ['Luften siver ud af ballonen mod venstre. Hvilken vej flyver ballonen?','mod højre','mod venstre','den står stille']),
+ PH('force',1,'🛒','Forța','Kraft',
+  'Forța înseamnă o împingere sau o tragere. Cu cât împingi mai tare, cu atât un lucru pornește mai repede. Cu cât e mai greu, cu atât îți trebuie mai multă forță ca să-l miști.',
+  'Kraft er et skub eller et træk. Jo hårdere du skubber, jo hurtigere kommer en ting i gang. Jo tungere den er, jo mere kraft skal der til for at flytte den.',
+  'Oamenii de știință scriu asta așa: F = m × a. Adică Forța = masa (cât de greu e) × accelerația (cât de repede pornește).',
+  'Forskerne skriver det sådan her: F = m · a. Altså Kraft = masse (hvor tung den er) · acceleration (hvor hurtigt den kommer i gang).',
+  ['Pe care îl pornești mai greu cu aceeași împingere?','un cărucior plin cu pietre','un cărucior gol','sunt la fel'],
+  ['Hvilken er sværest at få i gang med det samme skub?','en indkøbsvogn fuld af sten','en tom indkøbsvogn','de er lige svære']),
+ PH('gravity',2,'🍎','Gravitația','Tyngdekraften',
+  'Pământul trage totul spre el. De aceea cad lucrurile și de aceea nu plutim în aer. Forța asta se numește gravitație.',
+  'Jorden trækker alt ind mod sig. Derfor falder ting ned, og derfor svæver vi ikke rundt i luften. Den kraft hedder tyngdekraft.',
+  'Se spune că Isaac Newton s-a gândit la gravitație când a văzut un măr căzând dintr-un copac.',
+  'Man fortæller, at Isaac Newton kom til at tænke på tyngdekraften, da han så et æble falde ned fra et træ.',
+  ['Pe Lună scapi deodată un ciocan și o pană. Ce se întâmplă?','cad în același timp','ciocanul ajunge primul','pana zboară în sus'],
+  ['På Månen taber du en hammer og en fjer på samme tid. Hvad sker der?','de lander samtidig','hammeren lander først','fjeren flyver op']),
+ PH('lever',2,'⚖️','Pârghia','Vægtstangen',
+  'Cu o pârghie poți ridica ceva foarte greu cu puțină forță. Balansoarul din parc e o pârghie! Contează nu doar cât de greu ești, ci și cât de departe stai de mijloc.',
+  'Med en vægtstang kan man løfte noget meget tungt med lidt kraft. Vippen på legepladsen er en vægtstang! Det er ikke kun vigtigt, hvor tung man er, men også hvor langt fra midten man sidder.',
+  'Arhimede, un savant grec de acum peste 2000 de ani, a spus: „Dați-mi un punct de sprijin și voi mișca Pământul!”',
+  'Arkimedes, en græsk videnskabsmand for over 2000 år siden, sagde: „Giv mig et sted at stå, så vil jeg flytte Jorden!”',
+  ['Pe balansoar, unde trebuie să stea cel mai greu ca să fie echilibru?','mai aproape de mijloc','chiar la capăt','nu contează'],
+  ['Hvor skal den tungeste sidde på vippen, for at den er i balance?','tættere på midten','helt ude for enden','det er lige meget']),
+ PH('sound',2,'🎸','Sunetul','Lyd',
+  'Sunetul înseamnă vibrații: ceva tremură foarte repede și face aerul să tremure, până ajunge la urechea ta.',
+  'Lyd er svingninger: noget dirrer meget hurtigt og får luften til at dirre, helt hen til dit øre.',
+  'Sunetul merge prin aer cu cam 340 de metri pe secundă. Lumina e mult mai rapidă, de aceea vezi fulgerul înainte să auzi tunetul.',
+  'Lyd bevæger sig gennem luften med cirka 340 meter i sekundet. Lys er meget hurtigere, derfor ser du lynet, før du hører tordenen.',
+  ['Care coardă face sunetul cel mai subțire (cel mai înalt)?','cea scurtă','cea lungă','toate la fel'],
+  ['Hvilken streng giver den lyseste (højeste) tone?','den korte','den lange','de er ens']),
+ PH('circuit',2,'💡','Curentul electric','Elektricitet',
+  'Curentul electric curge doar pe un drum închis, ca o buclă: de la baterie, prin fire și bec, și înapoi la baterie. Dacă drumul e întrerupt, becul se stinge. Experimentele se fac doar cu baterii obișnuite, niciodată cu prizele: curentul din casă e periculos!',
+  'Elektrisk strøm løber kun i en lukket ring: fra batteriet gennem ledningerne og pæren og tilbage til batteriet. Bliver ringen brudt, slukker pæren. Man eksperimenterer kun med almindelige batterier, aldrig med stikkontakter: strømmen i huset er farlig!',
+  'Metalele lasă curentul să treacă (sunt conductori). Plasticul și lemnul nu-l lasă (sunt izolatori). De aceea firele au un înveliș de plastic.',
+  'Metal lader strømmen løbe igennem (det er ledere). Plastik og træ gør ikke (de er isolatorer). Derfor har ledninger et lag plastik udenom.',
+  ['Prin ce poate trece curentul electric?','printr-o cheie de metal','printr-o riglă de plastic','printr-un băț de lemn'],
+  ['Hvad kan strømmen løbe igennem?','en metalnøgle','en plastiklineal','en træpind']),
+ PH('light',3,'🌈','Lumina și culorile','Lys og farver',
+  'Lumina albă a Soarelui e, de fapt, un amestec de toate culorile. O prismă de sticlă sau picăturile de ploaie le despart: roșu, oranj, galben, verde, albastru, indigo, violet. Așa apare curcubeul!',
+  'Solens hvide lys er faktisk en blanding af alle farver. Et glasprisme eller regndråber skiller dem ad: rød, orange, gul, grøn, blå, indigo og violet. Sådan opstår regnbuen!',
+  'Isaac Newton a descoperit asta cu o prismă, acum peste 350 de ani.',
+  'Isaac Newton opdagede det med et prisme for over 350 år siden.',
+  ['Din ce e făcută lumina albă?','din toate culorile curcubeului','doar din galben','din apă'],
+  ['Hvad består hvidt lys af?','alle regnbuens farver','kun gul','vand']),
+ PH('inertia',3,'🚗','Inerția','Inerti',
+  'Un lucru care se mișcă „vrea” să meargă mai departe, iar unul care stă „vrea” să rămână pe loc. Asta se numește inerție.',
+  'En ting, der bevæger sig, „vil” blive ved med at køre, og en ting, der står stille, „vil” blive stående. Det hedder inerti.',
+  'De aceea purtăm centura: când mașina frânează brusc, corpul nostru ar merge mai departe, înainte.',
+  'Derfor bruger vi sikkerhedssele: når bilen bremser hårdt, ville vores krop ellers fortsætte fremad.',
+  ['De ce purtăm centura în mașină?','ca să nu fim aruncați în față la frână','ca să mergem mai repede','ca să stăm mai drept'],
+  ['Hvorfor bruger vi sikkerhedssele?','så vi ikke bliver slynget frem, når bilen bremser','så bilen kører hurtigere','så vi sidder mere rankt']),
+ PH('energy',4,'🎢','Energia','Energi',
+  'Energia nu dispare, doar se transformă. Un vagonet sus pe o pantă are energie din înălțime, care se face viteză când coboară. Un pic se pierde mereu prin frecare.',
+  'Energi forsvinder ikke, den skifter bare form. En vogn højt oppe på en bakke har energi fra højden, og den bliver til fart, når den kører ned. Lidt går altid tabt på grund af gnidning.',
+  'Multe montagne russe nu au motor pe pante: prima urcare îi dă vagonetului energie pentru tot drumul!',
+  'Mange rutsjebaner har ingen motor på bakkerne: den første stigning giver vognen energi til hele turen!',
+  ['De unde trebuie să pornească vagonetul ca să treacă peste deal?','mai sus decât dealul','mai jos decât dealul','de oriunde'],
+  ['Hvor skal vognen starte for at komme over bakken?','højere end bakken','lavere end bakken','hvor som helst'])
+];
+/* --- texte pentru laborator --- */
+const LABT={
+ ro:{btn:'🔬 Fă experimentul!',title:'🔬 Experiment',go:'▶ Pornește',again:'🔁 Din nou',quiz:'❓ Știi răspunsul?',qok:'Corect! 🎉',qbad:'Mai gândește-te! 🤔',qstar:'+5 ⭐ pentru răspunsul tău!',qdone:'✅ Ai răspuns deja corect la întrebarea asta.',
+  friction:{intro:'Alege pe ce împingi sania. Împingerea e la fel de tare de fiecare dată.',o:['🧊 Gheață','🪵 Parchet','🧶 Covor'],r:['Pe gheață frecarea e foarte mică: sania alunecă departe! ⛸️','Pe parchet frecarea e mijlocie: sania merge cam până la jumătate.','Covorul are fire care „prind” sania: frecare mare, se oprește repede.']},
+  magnet:{intro:'Alege un obiect și vezi dacă magnetul îl trage.',o:['📎 Agrafă','🔩 Șurub de oțel','🪵 Bucată de lemn','🥤 Doză de suc (aluminiu)','🧸 Ursuleț'],r:['Agrafa e din oțel, iar oțelul conține fier: magnetul o trage! 🧲','Șurubul de oțel sare spre magnet!','Lemnul nu are fier: nu se întâmplă nimic.','Surpriză! Aluminiul e un metal, dar nu e atras de magnet. Doar fierul și câteva metale rare sunt atrase.','Pluș și vată: magnetul nu-l atrage.']},
+  float:{intro:'Alege ce pui în apă. Plutește sau se scufundă?',o:['🍎 Măr','🪨 Piatră','🔑 Cheie','🟤 Bilă de plastilină','🛶 Bărcuță din aceeași plastilină'],r:['Mărul plutește: are mult aer înăuntru! 🍎','Piatra e mai grea decât apa pe care o dă la o parte: se scufundă.','Cheia e mică, dar foarte grea pentru mărimea ei: se scufundă.','Bila de plastilină se scufundă…','…dar aceeași plastilină, făcută bărcuță, plutește! Forma ei dă la o parte mai multă apă — exact ca la o navă. 🚢']},
+  reaction:{intro:'Umflă balonul și dă-i drumul. Aerul iese spre stânga…',o:['🎈 Puțin umflat','🎈🎈 Umflat tare'],r:['Puțin aer împinge puțin: balonul merge un pic spre dreapta.','Mult aer împinge mult: balonul zboară până la capăt! Aerul merge într-o parte, balonul în cealaltă. 🚀']},
+  force:{intro:'Alege cât de tare împingi și cât de greu e căruciorul.',o:['💪 Împingere mică','💪💪 Împingere mare','Căruciorul: gol','Căruciorul: cu 2 pietre (de 3 ori mai greu)'],r:['Împingere mică, cărucior gol: merge, dar nu foarte departe.','Împingere mare, cărucior gol: zboară cel mai departe! 🚀','Împingere mică, cărucior greu: abia se mișcă. 🐢','Împingere mare, cărucior greu: merge, dar doar o treime din drum față de căruciorul gol.'],law:'F = m × a: ca să miști ceva greu la fel de repede, îți trebuie mai multă forță.'},
+  gravity:{intro:'Scapi deodată o minge și o pană. Unde faci experimentul?',o:['🌍 Pe Pământ','🌙 Pe Lună'],r:['Pe Pământ mingea cade repede, iar pana coboară încet: aerul o frânează.','Pe Lună nu există aer! Mingea și pana cad în același timp, și mai încet decât pe Pământ, pentru că Luna trage de 6 ori mai slab. Astronautul David Scott a făcut chiar acest experiment pe Lună în 1971, cu un ciocan și o pană!']},
+  lever:{intro:'Copilul cântărește 30 kg și stă la 3 m de mijloc. Părintele cântărește 90 kg. Unde îl așezi pe părinte?',o:['🧔 la 1 m','🧔 la 2 m','🧔 la 3 m'],r:['Copil: 30 × 3 = 90. Părinte: 90 × 1 = 90. 90 = 90: echilibru! ⚖️','Părinte: 90 × 2 = 180, mai mult decât 90: partea lui coboară.','Părinte: 90 × 3 = 270, mult mai mult decât 90: copilul zboară sus! 😄']},
+  sound:{intro:'Ciupește o coardă. Ascultă și uită-te cum vibrează.',o:['Coarda scurtă','Coarda mijlocie','Coarda lungă'],r:['Coarda scurtă vibrează foarte repede: sunet subțire (înalt). 🐦','Coarda mijlocie: sunet mijlociu.','Coarda lungă vibrează mai încet: sunet gros (jos). 🐻'],off:'(Sunetul e oprit în setări, dar poți vedea vibrația.)'},
+  circuit:{intro:'În circuit lipsește o bucată. Ce pui în gol ca să se aprindă becul?',o:['🔑 Cheie de metal','🥄 Lingură de metal','🪵 Băț de lemn','📏 Riglă de plastic'],r:['Metalul e conductor: curentul trece și becul se aprinde! 💡','Lingura de metal închide bucla: becul se aprinde! 💡','Lemnul e izolator: drumul rămâne întrerupt, becul nu se aprinde.','Plasticul e izolator: becul rămâne stins.']},
+  light:{intro:'Aprinde lanterna și trimite lumina albă prin prismă.',o:['🔦 Aprinde lumina'],r:['Lumina albă s-a desfăcut în culorile curcubeului: roșu, oranj, galben, verde, albastru, indigo, violet! 🌈 Picăturile de ploaie fac la fel, de aceea vedem curcubeul când e soare și plouă.']},
+  inertia:{intro:'Mașinuța merge cu ursulețul în ea și frânează brusc.',o:['🚫 Fără centură','✅ Cu centură'],r:['Mașina s-a oprit, dar ursulețul a mers mai departe: inerția! 😱','Centura îl ține pe ursuleț în scaun. De aceea ne punem mereu centura! 👍']},
+  energy:{intro:'De la ce înălțime pornește vagonetul? Dealul din mijloc e la fel de înalt ca pornirea mijlocie.',o:['Jos','La fel de sus ca dealul','Foarte sus'],r:['Prea puțină energie: urcă puțin pe deal și se întoarce înapoi.','Aproape! Dar frecarea și aerul îi „fură” puțină energie, așa că nu ajunge chiar în vârf.','Destulă energie: trece peste deal! 🎉 Energia din înălțime s-a făcut viteză.']}},
+ da:{btn:'🔬 Lav forsøget!',title:'🔬 Forsøg',go:'▶ Start',again:'🔁 Igen',quiz:'❓ Kender du svaret?',qok:'Rigtigt! 🎉',qbad:'Tænk dig lidt om! 🤔',qstar:'+5 ⭐ for dit svar!',qdone:'✅ Du har allerede svaret rigtigt på det her spørgsmål.',
+  friction:{intro:'Vælg, hvad du skubber kælken hen over. Skubbet er lige hårdt hver gang.',o:['🧊 Is','🪵 Trægulv','🧶 Tæppe'],r:['På is er gnidningen meget lille: kælken glider langt! ⛸️','På trægulv er gnidningen mellemstor: kælken kommer cirka halvvejs.','Tæppet har fibre, der „griber fat” i kælken: stor gnidning, den stopper hurtigt.']},
+  magnet:{intro:'Vælg en ting og se, om magneten trækker i den.',o:['📎 Papirclips','🔩 Stålskrue','🪵 Træklods','🥤 Sodavandsdåse (aluminium)','🧸 Bamse'],r:['Papirclipsen er af stål, og stål indeholder jern: magneten trækker i den! 🧲','Stålskruen springer hen til magneten!','Træ har intet jern: der sker ingenting.','Overraskelse! Aluminium er et metal, men magneten trækker ikke i det. Kun jern og nogle få sjældne metaller bliver tiltrukket.','Stof og vat: magneten trækker ikke i den.']},
+  float:{intro:'Vælg, hvad du lægger i vandet. Flyder det, eller synker det?',o:['🍎 Æble','🪨 Sten','🔑 Nøgle','🟤 Kugle af modellervoks','🛶 Lille båd af samme modellervoks'],r:['Æblet flyder: det har meget luft indeni! 🍎','Stenen er tungere end det vand, den skubber til side: den synker.','Nøglen er lille, men meget tung for sin størrelse: den synker.','Kuglen af modellervoks synker…','…men den samme modellervoks formet som en båd flyder! Formen skubber mere vand til side — præcis som et skib. 🚢']},
+  reaction:{intro:'Pust ballonen op og giv slip. Luften siver ud mod venstre…',o:['🎈 Lidt pustet op','🎈🎈 Meget pustet op'],r:['Lidt luft skubber lidt: ballonen flytter sig lidt mod højre.','Meget luft skubber meget: ballonen flyver helt over! Luften går den ene vej, ballonen den anden. 🚀']},
+  force:{intro:'Vælg, hvor hårdt du skubber, og hvor tung vognen er.',o:['💪 Lille skub','💪💪 Stort skub','Vognen: tom','Vognen: med 2 sten (3 gange så tung)'],r:['Lille skub, tom vogn: den kører, men ikke så langt.','Stort skub, tom vogn: den kører længst! 🚀','Lille skub, tung vogn: den flytter sig næsten ikke. 🐢','Stort skub, tung vogn: den kører, men kun en tredjedel så langt som den tomme vogn.'],law:'F = m · a: for at flytte noget tungt lige så hurtigt skal der mere kraft til.'},
+  gravity:{intro:'Du taber en bold og en fjer på samme tid. Hvor laver du forsøget?',o:['🌍 På Jorden','🌙 På Månen'],r:['På Jorden falder bolden hurtigt, og fjeren daler langsomt: luften bremser den.','På Månen er der ingen luft! Bolden og fjeren lander samtidig og falder langsommere end på Jorden, fordi Månen trækker 6 gange svagere. Astronauten David Scott lavede netop det forsøg på Månen i 1971 med en hammer og en fjer!']},
+  lever:{intro:'Barnet vejer 30 kg og sidder 3 m fra midten. Den voksne vejer 90 kg. Hvor skal den voksne sidde?',o:['🧔 1 m','🧔 2 m','🧔 3 m'],r:['Barn: 30 · 3 = 90. Voksen: 90 · 1 = 90. 90 = 90: balance! ⚖️','Voksen: 90 · 2 = 180, mere end 90: den voksnes side går ned.','Voksen: 90 · 3 = 270, meget mere end 90: barnet flyver op! 😄']},
+  sound:{intro:'Knips på en streng. Lyt, og se hvordan den dirrer.',o:['Den korte streng','Den mellemste streng','Den lange streng'],r:['Den korte streng dirrer meget hurtigt: lys (høj) tone. 🐦','Den mellemste streng: mellemtone.','Den lange streng dirrer langsommere: dyb (lav) tone. 🐻'],off:'(Lyden er slået fra i indstillingerne, men du kan se svingningerne.)'},
+  circuit:{intro:'Der mangler et stykke i ringen. Hvad sætter du i hullet, så pæren lyser?',o:['🔑 Metalnøgle','🥄 Metalske','🪵 Træpind','📏 Plastiklineal'],r:['Metal er en leder: strømmen løber, og pæren lyser! 💡','Metalskeen lukker ringen: pæren lyser! 💡','Træ er en isolator: ringen er stadig brudt, pæren lyser ikke.','Plastik er en isolator: pæren forbliver slukket.']},
+  light:{intro:'Tænd lommelygten og send det hvide lys gennem prismet.',o:['🔦 Tænd lyset'],r:['Det hvide lys er blevet delt i regnbuens farver: rød, orange, gul, grøn, blå, indigo og violet! 🌈 Regndråber gør det samme, derfor ser vi en regnbue, når solen skinner, mens det regner.']},
+  inertia:{intro:'Den lille bil kører med bamsen i og bremser hårdt.',o:['🚫 Uden sele','✅ Med sele'],r:['Bilen stoppede, men bamsen fortsatte fremad: inerti! 😱','Selen holder bamsen i sædet. Derfor bruger vi altid sele! 👍']},
+  energy:{intro:'Hvor højt starter vognen? Bakken i midten er lige så høj som den mellemste start.',o:['Lavt','Lige så højt som bakken','Meget højt'],r:['For lidt energi: den kører lidt op ad bakken og ruller tilbage.','Tæt på! Men gnidning og luft „stjæler” lidt energi, så den når ikke helt op.','Nok energi: den kommer over bakken! 🎉 Energien fra højden er blevet til fart.']}}};
+const LT=()=>LABT[S.lang]||LABT.ro;
+if(!document.getElementById('labCss'))document.head.insertAdjacentHTML('beforeend',`<style id="labCss">
+.lab{background:#f3f0ff;border-radius:var(--r);padding:12px;margin-top:12px;text-align:left}
+.lab svg{width:100%;height:auto;display:block;background:#fff;border-radius:12px;margin:8px 0}
+.lab .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.lab .chips button{border:2px solid #c9c3e6;background:#fff;border-radius:999px;padding:8px 12px;font-size:16px;font-weight:700;cursor:pointer}
+.lab .chips button.on{border-color:var(--c1);background:#e6edff}
+.lab .res{font-size:17px;margin-top:8px;min-height:1.4em}
+.labq button{display:block;width:100%;text-align:left;margin:6px 0}
+@keyframes lbVib{0%,100%{transform:translateY(0)}25%{transform:translateY(-4px)}75%{transform:translateY(4px)}}
+.lbvib{animation:lbVib .06s linear 18}
+</style>`);
+/* mișcare simplă cu tranziție CSS (în SVG, px = unitatea desenului) */
+function lbMove(id,x,y,ms,rot,ease){const e=$(id);if(!e)return;e.style.transition='none';e.style.transform='translate(0px,0px)';void e.getBoundingClientRect();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.transition=`transform ${ms}ms ${ease||'cubic-bezier(.15,.7,.3,1)'}`;e.style.transform=`translate(${x}px,${y}px) rotate(${rot||0}deg)`;}));}
+function lbSet(id,x,y,rot){const e=$(id);if(!e)return;e.style.transition='none';e.style.transform=`translate(${x}px,${y}px) rotate(${rot||0}deg)`;}
+let LBS={id:'',sel:[0,0],tm:[]};
+function lbClear(){LBS.tm.forEach(clearTimeout);LBS.tm=[];}
+function lbLater(f,ms){LBS.tm.push(setTimeout(f,ms));}
+const LBO=(x,y,em,id,sz)=>`<g id="${id}" style="transform-box:fill-box;transform-origin:center"><text x="${x}" y="${y}" font-size="${sz||30}" text-anchor="middle" dominant-baseline="central">${em}</text></g>`;
+const LAB={
+ friction:{rows:[3],scene:()=>`<svg viewBox="0 0 300 130"><rect id="lbFloor" x="0" y="96" width="300" height="34" fill="#cfe9ff"/>${LBO(30,82,'🛷','lbA',32)}<text x="8" y="40" font-size="24">🤚</text></svg>`,
+  floor:['#cfe9ff','#e2b77a','#d98fb5'],
+  go(s,R){$('lbFloor').setAttribute('fill',this.floor[s[0]]);const d=[240,140,45][s[0]],ms=[2600,1700,700][s[0]];lbMove('lbA',d,0,ms);lbLater(()=>R(LT().friction.r[s[0]]),ms);},
+  pre(s){$('lbFloor')&&$('lbFloor').setAttribute('fill',this.floor[s[0]]);lbSet('lbA',0,0);}},
+ magnet:{rows:[5],em:['📎','🔩','🪵','🥤','🧸'],yes:[1,1,0,0,0],scene:()=>`<svg viewBox="0 0 300 130"><rect x="0" y="100" width="300" height="30" fill="#eee8ff"/>${LBO(265,70,'🧲','lbM',46)}<g id="lbA" style="transform-box:fill-box;transform-origin:center"><text id="lbAt" x="40" y="80" font-size="34" text-anchor="middle" dominant-baseline="central">📎</text></g></svg>`,
+  pre(s){$('lbAt').textContent=this.em[s[0]];lbSet('lbA',0,0);},
+  go(s,R){if(this.yes[s[0]]){lbMove('lbA',190,-10,700,0,'cubic-bezier(.7,0,1,.6)');lbLater(()=>{sound('ok');R(LT().magnet.r[s[0]]);},700);}
+   else{lbMove('lbA',8,0,250);lbLater(()=>lbMove('lbA',0,0,250),260);lbLater(()=>R(LT().magnet.r[s[0]]),600);}}},
+ float:{rows:[5],em:['🍎','🪨','🔑','🟤','🛶'],yes:[1,0,0,0,1],scene:()=>`<svg viewBox="0 0 300 150"><rect x="60" y="60" width="180" height="85" fill="#9fd4ff" opacity=".8"/><path d="M60 20V145H240V20" fill="none" stroke="#2b2350" stroke-width="3"/><g id="lbA" style="transform-box:fill-box;transform-origin:center"><text id="lbAt" x="150" y="25" font-size="30" text-anchor="middle" dominant-baseline="central">🍎</text></g></svg>`,
+  pre(s){$('lbAt').textContent=this.em[s[0]];lbSet('lbA',0,0);},
+  go(s,R){const f=this.yes[s[0]];lbMove('lbA',0,f?33:100,f?900:1400,0,f?'cubic-bezier(.3,1.4,.5,1)':'cubic-bezier(.4,0,.6,1)');lbLater(()=>R(LT().float.r[s[0]]),f?900:1400);}},
+ reaction:{rows:[2],scene:()=>`<svg viewBox="0 0 300 120"><line x1="5" y1="50" x2="295" y2="50" stroke="#999" stroke-width="2"/><g id="lbA"><ellipse id="lbB" cx="45" cy="62" rx="26" ry="18" fill="#ff6b8a" stroke="#2b2350" stroke-width="2"/><rect x="38" y="46" width="14" height="6" fill="#2b2350"/><path d="M19 62 l-6 -5 v10z" fill="#ff6b8a" stroke="#2b2350"/><text id="lbP" x="2" y="66" font-size="18" opacity="0">💨</text></g></svg>`,
+  pre(s){lbSet('lbA',0,0);const b=$('lbB');if(b){b.setAttribute('rx',s[0]?30:20);b.setAttribute('ry',s[0]?21:14);}$('lbP')&&($('lbP').style.opacity=0);},
+  go(s,R){$('lbP').style.opacity=1;const d=s[0]?215:70;lbMove('lbA',d,0,s[0]?1600:900);lbLater(()=>{$('lbP').style.opacity=0;R(LT().reaction.r[s[0]]);},s[0]?1600:900);}},
+ force:{rows:[2,2],scene:()=>`<svg viewBox="0 0 300 130"><rect x="0" y="108" width="300" height="22" fill="#e9e4ff"/><g id="lbA"><rect x="20" y="70" width="44" height="28" rx="4" fill="#4f7cff" stroke="#2b2350" stroke-width="2"/><circle cx="30" cy="102" r="6" fill="#2b2350"/><circle cx="54" cy="102" r="6" fill="#2b2350"/><text id="lbL" x="42" y="72" font-size="18" text-anchor="middle" opacity="0">🪨🪨</text></g><text id="lbH" x="2" y="90" font-size="24">🤚</text></svg>`,
+  pre(s){lbSet('lbA',0,0);$('lbL')&&($('lbL').style.opacity=s[1]?1:0);$('lbH')&&($('lbH').textContent=s[0]?'💪':'🤚');},
+  go(s,R){const d=[[110,37],[225,75]][s[0]][s[1]],ms=500+d*7;lbMove('lbA',d,0,ms);const k=s[1]*2+s[0];lbLater(()=>R(LT().force.r[k]+'<br><b>'+LT().force.law+'</b>'),ms);}},
+ gravity:{rows:[2],scene:()=>`<svg viewBox="0 0 300 150"><rect id="lbSky" width="300" height="150" fill="#dff0ff"/><rect id="lbGr" x="0" y="132" width="300" height="18" fill="#7ccf7c"/>${LBO(100,22,'⚽','lbA',26)}${LBO(200,22,'🪶','lbB',26)}</svg>`,
+  pre(s){$('lbSky')&&$('lbSky').setAttribute('fill',s[0]?'#151a33':'#dff0ff');$('lbGr')&&$('lbGr').setAttribute('fill',s[0]?'#9a9aa8':'#7ccf7c');lbSet('lbA',0,0);lbSet('lbB',0,0);},
+  go(s,R){const IN='cubic-bezier(.55,0,1,.45)';if(!s[0]){lbMove('lbA',0,96,650,0,IN);lbMove('lbB',0,96,3200,25,'linear');lbLater(()=>R(LT().gravity.r[0]),3200);}
+   else{lbMove('lbA',0,96,1600,0,IN);lbMove('lbB',0,96,1600,0,IN);lbLater(()=>R(LT().gravity.r[1]),1600);}}},
+ lever:{rows:[3],scene:()=>`<svg viewBox="0 0 300 150"><polygon points="150,104 134,135 166,135" fill="#8d6e63" stroke="#2b2350" stroke-width="2"/><g id="lbA" style="transform-origin:150px 100px;transform:rotate(-14deg)"><rect x="20" y="96" width="260" height="8" rx="3" fill="#c49a6c" stroke="#2b2350" stroke-width="2"/><text x="42" y="80" font-size="28" text-anchor="middle">👧</text><text id="lbP" x="186" y="78" font-size="32" text-anchor="middle">🧔</text><text x="150" y="120" font-size="9" text-anchor="middle" fill="#666">0</text>${[1,2,3].map(k=>`<text x="${150+k*36}" y="117" font-size="9" text-anchor="middle" fill="#666">${k} m</text><text x="${150-k*36}" y="117" font-size="9" text-anchor="middle" fill="#666">${k} m</text>`).join('')}</g></svg>`,
+  pre(s){const p=$('lbP');if(p)p.setAttribute('x',150+(s[0]+1)*36);},
+  go(s,R){const e=$('lbA');const rot=s[0]===0?0:s[0]===1?10:14;e.style.transition='transform 900ms cubic-bezier(.3,1.3,.5,1)';e.style.transform=`rotate(${rot}deg)`;lbLater(()=>R(LT().lever.r[s[0]]),900);},
+  reset(){const e=$('lbA');if(e){e.style.transition='none';e.style.transform='rotate(-14deg)';}}},
+ sound:{rows:[3],len:[90,160,240],scene(){return `<svg viewBox="0 0 300 140"><rect x="20" y="10" width="14" height="120" rx="4" fill="#8d6e63"/>${this.len.map((l,i)=>`<g id="lbS${i}"><line x1="34" y1="${35+i*35}" x2="${34+l}" y2="${35+i*35}" stroke="#2b2350" stroke-width="${2+i}"/><rect x="${34+l}" y="${25+i*35}" width="10" height="20" rx="3" fill="#8d6e63"/></g>`).join('')}</svg>`;},
+  pre(){},
+  go(s,R){const g=$('lbS'+s[0]);if(g){g.classList.remove('lbvib');void g.getBoundingClientRect();g.style.animationDuration=[.03,.06,.1][s[0]]+'s';g.classList.add('lbvib');}
+   let off='';if(S.settings.sound){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),v=AC.createGain();o.type='triangle';o.frequency.value=[784,392,196][s[0]];v.gain.setValueAtTime(.0001,AC.currentTime);v.gain.exponentialRampToValueAtTime(.3,AC.currentTime+.02);v.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+1.4);o.connect(v);v.connect(AC.destination);o.start();o.stop(AC.currentTime+1.5);}catch(e){}}else off=' '+LT().sound.off;
+   lbLater(()=>R(LT().sound.r[s[0]]+off),400);}},
+ circuit:{rows:[4],em:['🔑','🥄','🪵','📏'],yes:[1,1,0,0],scene:()=>`<svg viewBox="0 0 300 150"><rect x="20" y="55" width="40" height="60" rx="5" fill="#ffc83d" stroke="#2b2350" stroke-width="2"/><text x="40" y="90" font-size="14" text-anchor="middle" font-weight="900">+ −</text>
+   <polyline points="40,55 40,25 230,25 230,48" fill="none" stroke="#e5484d" stroke-width="4"/><polyline points="40,115 40,135 120,135" fill="none" stroke="#2b2350" stroke-width="4"/><polyline points="180,135 230,135 230,92" fill="none" stroke="#2b2350" stroke-width="4"/>
+   <circle id="lbG" cx="230" cy="70" r="30" fill="#fff59d" opacity="0"/><circle id="lbBulb" cx="230" cy="68" r="18" fill="#f2f2f2" stroke="#2b2350" stroke-width="2"/><rect x="222" y="84" width="16" height="10" fill="#999"/>
+   <g id="lbA"><text id="lbAt" x="150" y="98" font-size="28" text-anchor="middle" dominant-baseline="central">🔑</text></g></svg>`,
+  pre(s){$('lbAt').textContent=this.em[s[0]];lbSet('lbA',0,0);$('lbBulb').setAttribute('fill','#f2f2f2');$('lbG').style.opacity=0;},
+  go(s,R){lbMove('lbA',0,38,500);lbLater(()=>{if(this.yes[s[0]]){$('lbBulb').setAttribute('fill','#ffe14d');$('lbG').style.transition='opacity .4s';$('lbG').style.opacity=.8;sound('ok');}R(LT().circuit.r[s[0]]);},600);}},
+ light:{rows:[1],cols:['#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#3949ab','#8e24aa'],scene(){return `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#1b1d33"/><text x="6" y="80" font-size="26">🔦</text>
+   <line id="lbW" x1="38" y1="75" x2="128" y2="75" stroke="#fff" stroke-width="5" opacity="0"/>
+   ${this.cols.map((c,i)=>`<line class="lbR" x1="150" y1="78" x2="290" y2="${52+i*10}" stroke="${c}" stroke-width="5" opacity="0"/>`).join('')}
+   <polygon points="150,30 115,120 185,120" fill="#bfe6ff" opacity=".55" stroke="#fff" stroke-width="2"/></svg>`;},
+  pre(){$('lbW')&&($('lbW').style.opacity=0);document.querySelectorAll('.lbR').forEach(e=>e.style.opacity=0);},
+  go(s,R){const w=$('lbW');w.style.transition='opacity .4s';w.style.opacity=1;document.querySelectorAll('.lbR').forEach((e,i)=>lbLater(()=>{e.style.transition='opacity .35s';e.style.opacity=1;},500+i*180));lbLater(()=>{sound('great');R(LT().light.r[0]);},500+7*180);}},
+ inertia:{rows:[2],scene:()=>`<svg viewBox="0 0 300 130"><rect x="0" y="108" width="300" height="22" fill="#d9d9e3"/><rect x="250" y="70" width="8" height="38" fill="#e5484d"/>
+   <g id="lbA"><rect x="15" y="72" width="70" height="26" rx="8" fill="#4f7cff" stroke="#2b2350" stroke-width="2"/><circle cx="32" cy="100" r="8" fill="#2b2350"/><circle cx="70" cy="100" r="8" fill="#2b2350"/><line id="lbBelt" x1="38" y1="62" x2="62" y2="80" stroke="#1b1b1b" stroke-width="4" opacity="0"/></g>
+   <g id="lbB" style="transform-box:fill-box;transform-origin:center"><text x="50" y="62" font-size="26" text-anchor="middle" dominant-baseline="central">🧸</text></g></svg>`,
+  pre(s){lbSet('lbA',0,0);lbSet('lbB',0,0);$('lbBelt')&&($('lbBelt').style.opacity=s[0]?1:0);},
+  go(s,R){lbMove('lbA',150,0,1100,0,'cubic-bezier(.2,.6,.4,1)');lbMove('lbB',150,0,1100,0,'cubic-bezier(.2,.6,.4,1)');
+   if(!s[0])lbLater(()=>lbMove('lbB',230,-6,500,70,'ease-out'),1000);lbLater(()=>R(LT().inertia.r[s[0]]),s[0]?1200:1600);}},
+ energy:{rows:[3],H:[35,70,110],track(h){return [[15,130-h],[95,130],[170,60],[245,130],[280,130]];},
+  scene(){return `<svg viewBox="0 0 300 150"><rect width="300" height="150" fill="#eaf6ff"/><polyline id="lbT" fill="none" stroke="#8d6e63" stroke-width="5" points=""/><circle id="lbA" cx="0" cy="0" r="9" fill="#e5484d" stroke="#2b2350" stroke-width="2"/></svg>`;},
+  pre(s){const p=this.track(this.H[s[0]]);$('lbT').setAttribute('points',p.map(x=>x.join(',')).join(' '));const b=$('lbA');b.setAttribute('cx',p[0][0]);b.setAttribute('cy',p[0][1]-9);},
+  go(s,R){const h=this.H[s[0]],p=this.track(h);let path;
+   if(h>80)path=p;else{const top=Math.min(h-12,70),f=top/70,x=95+75*f;path=[p[0],p[1],[x,130-top],p[1],[x-40,130-top*.4],p[1]];}
+   const seg=[];let L=0;for(let i=1;i<path.length;i++){const d=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);seg.push(d);L+=d;}
+   const T=Math.max(1400,L*9),t0=performance.now(),b=$('lbA');
+   const step=now=>{if(!b.isConnected)return;let u=Math.min(1,(now-t0)/T)*L,i=0;while(i<seg.length-1&&u>seg[i]){u-=seg[i];i++;}const k=Math.min(1,u/seg[i]),A=path[i],B=path[i+1];
+     b.setAttribute('cx',A[0]+(B[0]-A[0])*k);b.setAttribute('cy',A[1]+(B[1]-A[1])*k-9);if(now-t0<T)requestAnimationFrame(step);else R(LT().energy.r[s[0]]);};requestAnimationFrame(step);}}
+};
+function labHTML(id){const it=itemById(id),L=LT(),T=L[it.lab],lab=LAB[it.lab];LBS={id,sel:lab.rows.map(()=>0),tm:[]};
+  let k=0;const rows=lab.rows.map((n,ri)=>{const h=`<div class="chips">${T.o.slice(k,k+n).map((o,i)=>`<button class="${i===0?'on':''}" onclick="lbPick(${ri},${i},this)">${o}</button>`).join('')}</div>`;k+=n;return h;}).join('');
+  const one=lab.rows.length===1&&lab.rows[0]>1;
+  return `<div class="lab" id="labBox"><div class="title" style="font-weight:900;font-size:18px">${L.title}</div><p style="margin:4px 0;font-size:16px">${T.intro}</p>${rows}
+    <div id="lbScene">${lab.scene()}</div>${one?'':`<button class="btn" onclick="lbGo()">${L.go}</button>`}<div class="res" id="lbRes"></div></div>${labQuizHTML(it)}`;}
+function lbPick(ri,i,btn){const lab=LAB[itemById(LBS.id).lab];LBS.sel[ri]=i;btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));
+  lbClear();if(lab.reset)lab.reset();lab.pre&&lab.pre(LBS.sel);$('lbRes').innerHTML='';
+  if(lab.rows.length===1&&lab.rows[0]>1)lbGo();}
+function lbGo(){const lab=LAB[itemById(LBS.id).lab];lbClear();if(lab.reset)lab.reset();lab.pre&&lab.pre(LBS.sel);$('lbRes').innerHTML='';
+  setTimeout(()=>lab.go(LBS.sel,txt=>{const r=$('lbRes');if(r)r.innerHTML=txt;}),60);}
+function labQuizHTML(it){const L=LT(),q=S.lang==='da'?it.qda:it.qro;if(!q)return '';const done=(S.labQ||{})[it.id];
+  const opts=shuffle([1,2,3]);return `<div class="fb slow labq" id="lbQ"><div class="title" style="font-size:17px">${L.quiz}</div><p style="margin:4px 0 8px;font-size:17px">${q[0]}</p>
+   ${opts.map(i=>`<button class="btn sec" onclick="lbAns('${it.id}',${i},this)">${q[i]}</button>`).join('')}${done?`<p class="muted" style="font-size:14px">${L.qdone}</p>`:''}<p id="lbQr" style="font-weight:800;margin:6px 0 0"></p></div>`;}
+function lbAns(id,i,btn){const L=LT();const r=$('lbQr');if(i===1){btn.classList.add('ok');btn.style.borderColor='var(--ok)';btn.style.background='var(--okl)';
+   btn.parentNode.querySelectorAll('button').forEach(b=>b.disabled=true);
+   S.labQ=S.labQ||{};let extra='';if(!S.labQ[id]){S.labQ[id]=1;S.stars+=5;save();updateHeader();extra=' '+L.qstar;burst();}
+   sound('great');r.textContent=L.qok+extra;}
+  else{btn.style.opacity=.4;btn.disabled=true;sound('bad');r.textContent=L.qbad;}}
+ARTICLES.ro.push(['🔬 Fizica e peste tot în jurul tău',`<p>Fizica e știința care explică <b>de ce</b> se mișcă lucrurile, de ce cad, de ce plutesc, de unde vine sunetul și lumina.</p><ul><li>Când te dai pe tobogan, <b>gravitația</b> te trage în jos, iar <b>frecarea</b> te frânează.</li><li>Când sari de pe o barcă, barca merge înapoi: <b>acțiune și reacțiune</b>.</li><li>Balansoarul din parc e o <b>pârghie</b>.</li><li>Curcubeul e <b>lumina</b> albă desfăcută în culori.</li></ul><p>În colecție există seria 🔬 <b>Fizică prin joacă</b>: fiecare obiect are un <b>experiment</b> pe care îl poți face chiar în aplicație, și o întrebare care îți aduce stele!</p>`]);
+ARTICLES.da.push(['🔬 Fysik er overalt omkring dig',`<p>Fysik er den videnskab, der forklarer, <b>hvorfor</b> ting bevæger sig, falder og flyder, og hvor lyd og lys kommer fra.</p><ul><li>Når du kører ned ad rutsjebanen, trækker <b>tyngdekraften</b> dig nedad, og <b>gnidningen</b> bremser dig.</li><li>Når du hopper ud af en robåd, glider båden baglæns: <b>aktion og reaktion</b>.</li><li>Vippen på legepladsen er en <b>vægtstang</b>.</li><li>Regnbuen er hvidt <b>lys</b>, der er delt i farver.</li></ul><p>I samlingen findes serien 🔬 <b>Fysik for sjov</b>: hver ting har et <b>forsøg</b>, du kan lave direkte i appen, og et spørgsmål, der giver stjerner!</p>`]);
+
+const CITEMS=MATH_ONLY?[...ANIMALS]:[...ANIMALS,...NEWITEMS,...LORE_ITEMS,...LORE2_ITEMS,...PHYS_ITEMS];
 const itemById=id=>CITEMS.find(x=>x.id===id);
 const itName=it=>it[S.lang]||it.ro||'';
 const itFact=it=>S.lang==='da'?it.fda:it.fro;
@@ -1289,7 +1514,7 @@ function rollCreature(boost){
   else if(P.e>=PITY_EPIC)rar=Math.random()<.75?2:Math.random()<.85?3:4;
   else{const w=boost?RARW.gold:RARW.base;let r=Math.random()*100;rar=0;for(let i=0;i<5;i++){if(r<w[i]){rar=i;break;}r-=w[i];}}
   if(rar>=2)P.e=0;if(rar>=3)P.l=0;
-  const pool=CITEMS.filter(x=>x.r===rar),fresh=pool.filter(x=>!S.coll[x.id]);
+  let pool=CITEMS.filter(x=>x.r===rar);while(!pool.length&&rar>0){rar--;pool=CITEMS.filter(x=>x.r===rar);}const fresh=pool.filter(x=>!S.coll[x.id]);
   const it=(fresh.length&&Math.random()<.75)?pick(fresh):pick(pool);
   return it.id;
 }
@@ -1310,7 +1535,7 @@ function openChest(){
     <div style="margin:6px 0"><span class="rar r${it.r}">${CX().rar[it.r]}</span> <span class="tag" style="background:#efe9ff">${SERIES[ser].e} ${SERIES[ser][S.lang]||SERIES[ser].ro}</span></div>
     ${it.ro?`<h2 style="margin:6px 0">${itName(it)}</h2>`:''}${itUn(it)?`<div><span class="tag" style="background:#e4efff">🏛️ UNESCO</span></div>`:''}
     <p style="font-weight:800">${had?CX().dup(extra):CX().newIt}</p>
-    ${fact?`<div class="fb good" style="text-align:left"><div class="title">💡 ${CX().fact}</div><p style="margin:0;font-size:17px">${fact}</p>${itFun(it)?`<p style="margin:8px 0 0;font-size:16px"><b>${CX().tell}</b> ${itFun(it)}</p>`:''}<div class="row" style="margin-top:8px"><button class="iconbtn" onclick="speakItem('${it.id}')">🔊</button><button class="btn sec sm" onclick="itemInfo('${it.id}')">${CX().more}</button></div></div>`:''}
+    ${fact?`<div class="fb good" style="text-align:left"><div class="title">💡 ${CX().fact}</div><p style="margin:0;font-size:17px">${fact}</p>${itFun(it)?`<p style="margin:8px 0 0;font-size:16px"><b>${CX().tell}</b> ${itFun(it)}</p>`:''}<div class="row" style="margin-top:8px"><button class="iconbtn" onclick="speakItem('${it.id}')">🔊</button><button class="btn ${it.lab?'':'sec '}sm" onclick="itemInfo('${it.id}')">${it.lab?LT().btn:CX().more}</button></div></div>`:''}
     ${pendingChests.length?`<div style="margin-top:14px">${chestBoxHTML()}</div>`:pityHTML()}`;
   if(S.settings.speak&&fact)speakItem(it.id);
   sound('great');burst();if(it.r>=3)setTimeout(burst,400);if(it.r>=4)setTimeout(burst,800);buzz(it.r>=3?[40,40,40,40,120]:[30,30,60]);
@@ -1322,7 +1547,7 @@ function renderRoom(){
   const owned=CITEMS.filter(x=>S.coll[x.id]).length;
   $('collTitle').innerHTML=t('coll',owned,CITEMS.length)+pityHTML();
   $('roomColl').innerHTML='';$('roomColl').className='';
-  $('roomColl').innerHTML=Object.keys(SERIES).map(s=>{const its=CITEMS.filter(x=>x.s===s),k=its.filter(x=>S.coll[x.id]).length,full=k===its.length;
+  $('roomColl').innerHTML=Object.keys(SERIES).filter(s=>CITEMS.some(x=>x.s===s)).map(s=>{const its=CITEMS.filter(x=>x.s===s),k=its.filter(x=>S.coll[x.id]).length,full=k===its.length;
     return `<div class="series ${full?'full':''}"><div class="sh"><span>${SERIES[s].e} ${SERIES[s][S.lang]||SERIES[s].ro}</span><span>${k}/${its.length}${full?' ✅':''}</span></div>
       <div class="wbar"><div style="width:${k/its.length*100}%"></div></div>
       <div class="coll">${its.map(x=>`<div class="r${x.r} ${S.coll[x.id]?'':'lock'}" onclick="itemInfo('${x.id}')">${S.coll[x.id]?itIcon(x,30):'❔'}${S.coll[x.id]>1?`<sup>×${S.coll[x.id]}</sup>`:''}</div>`).join('')}</div></div>`;}).join('');
@@ -1339,6 +1564,7 @@ function itemInfo(id){const it=itemById(id);if(!it)return;const has=S.coll[id];c
     <div class="row" style="justify-content:center;gap:6px">${it.cu&&CULT[it.cu]?`<span class="tag" style="background:#efe9ff;font-size:14px" onclick="closeModal();openCulture('${it.cu}')">${CULT[it.cu][0]} ${cuName(it.cu)}</span>`:''}${it.th?`<span class="tag" style="background:#fff3d6;font-size:14px" onclick="closeModal();openTheme('${it.th}')">${THEMES[it.th][0]} ${thName(it.th)}</span>`:''}${itUn(it)?`<span class="tag" style="background:#e4efff;font-size:14px" onclick="closeModal();openLex(2)">🏛️ UNESCO</span>`:''}</div></div>
     ${fact?`<div class="fb good" style="text-align:left;margin-top:10px"><div class="title">💡 ${CX().fact}</div><p style="margin:0;font-size:17px">${fact}</p></div>`:''}
     ${fun?`<div class="fb slow" style="text-align:left"><div class="title" style="font-size:17px">${CX().tell}</div><p style="margin:0;font-size:17px">${fun}</p></div>`:''}
+    ${it.lab?labHTML(it.id):''}
     ${itUn(it)?`<div class="fb" style="text-align:left;background:#e4efff"><div class="title" style="font-size:17px">${CX().un}</div><p style="margin:0;font-size:17px">${itUn(it)}</p></div>`:''}
     ${sim.length?`<h3 style="margin-top:12px">${CX().like}</h3><div class="simgrid">${sim.map(x=>`<div class="${S.coll[x.id]?'':'lock'}" onclick="itemInfo('${x.id}')">${S.coll[x.id]?itIcon(x,30):`<span style="font-size:22px">❔</span>${x.cu&&CULT[x.cu]?`<i class="flag2">${CULT[x.cu][0]}</i>`:''}`}<small>${S.coll[x.id]?itName(x):(x.cu?cuName(x.cu):'?')}</small></div>`).join('')}</div>`:''}
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sec" onclick="speakItem('${it.id}')">${CX().readAll}</button>${it.th?`<button class="btn sec" onclick="closeModal();openTheme('${it.th}')">${THEMES[it.th][0]} ${thName(it.th)}</button>`:''}</div>`);
@@ -1371,7 +1597,7 @@ function renderLex(){
 function collAch(){const c=CX().achC,own=CITEMS.filter(x=>S.coll[x.id]),L=[
   ['coll50','🎒',c.coll50,()=>own.length>=50],['coll75','🧳',c.coll75,()=>own.length>=75],['coll100','🏛️',c.coll100,()=>own.length>=100],
   ['firstLeg','👑',c.firstLeg,()=>own.some(x=>x.r>=3)],['firstMyth','🌟',c.firstMyth,()=>own.some(x=>x.r>=4)],['epic10','💜',c.epic10,()=>own.filter(x=>x.r>=2).length>=10]];
-  Object.keys(SERIES).forEach(s=>L.push(['ser_'+s,SERIES[s].e,SERIES_ACH[s][S.lang==='da'?1:0],()=>CITEMS.filter(x=>x.s===s).every(x=>S.coll[x.id])]));return L;}
+  Object.keys(SERIES).filter(s=>CITEMS.some(x=>x.s===s)).forEach(s=>L.push(['ser_'+s,SERIES[s].e,SERIES_ACH[s][S.lang==='da'?1:0],()=>CITEMS.filter(x=>x.s===s).every(x=>S.coll[x.id])]));return L;}
 function defState(){return {v:2,lang:'',name:'',buddy:'🦊',stars:0,settings:{slow:4,len:10,big:false,sound:true,vib:true,speak:false,breaks:true,examDur:45,examStuck:60,examBreaks:true},
   facts:{},history:[],badges:[],cups:{1:0,2:0,3:0},coll:{},wseen:{},wstats:{},days:[],missions:0,maxCombo:0,correct:0};}
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.facts){const d=defState();const o=Object.assign(d,s,{settings:Object.assign(d.settings,s.settings||{})});
@@ -1490,7 +1716,8 @@ function poolFor(m){let p=[];(MISSION_OPS[m]||OPS).forEach(op=>p=p.concat(poolOf
 
 /* ================= QUIZ ENGINE ================= */
 let sess=null,cur=null,idleT=null;
-function startMission(type,forced){
+function startMission(type,forced,skip){
+  if(!skip&&MIS_KEYS.includes(type)&&!rotGuard('m:'+type,()=>startMission(type,forced,true)))return;
   const pool=forced?[...new Set(forced.concat(poolFor('mix')))]:poolFor(type);
   const len=S.settings.len;
   sess={mode:'practice',type,queue:buildSession(pool,len,forced),i:0,res:[],stars:0,combo:0,maxC:0,len,
@@ -1633,7 +1860,9 @@ function quitSession(){clearInterval(idleT);stopSpeak();document.body.classList.
 /* ================= END / REWARDS ================= */
 function todayStr(d=new Date()){return d.toISOString().slice(0,10);}
 function streak(){const set=new Set(S.days);let n=0;const d=new Date();if(!set.has(todayStr(d)))d.setDate(d.getDate()-1);while(set.has(todayStr(d))){n++;d.setDate(d.getDate()-1);}return n;}
+let rotNote='',rotNextS=null;
 function endSession(quit){
+  rotNote='';rotNextS=null;
   clearInterval(idleT);document.body.classList.remove('focus');
   const r=sess.res,n=r.length,fast=r.filter(x=>x.fast).length,slow=r.filter(x=>x.ok&&!x.fast).length,bad=r.filter(x=>!x.ok).length;
   const okR=r.filter(x=>x.ok),avg=okR.length?okR.reduce((s,x)=>s+x.t,0)/okR.length:0;
@@ -1642,7 +1871,12 @@ function endSession(quit){
   let cup=0;
   if(sess.mode==='practice'&&complete&&n>=3){
     const pct=fast/n;cup=pct>=.8&&bad<=1?3:pct>=.5?2:1;S.cups[cup]=(S.cups[cup]||0)+1;S.missions=(S.missions||0)+1;
-    queueChests(cup===3);
+    const rk=sess.world||(MIS_KEYS.includes(sess.type)?'m:'+sess.type:''),rc=rk?rotChest(rk):{ok:true};
+    if(rc.ok)queueChests(cup===3||rc.lucky);
+    else{pendingChests=[];const d=todayStr();if(S.dayChest!==d){S.dayChest=d;pendingChests.push({id:rollCreature(false),daily:true});}rotNote=RX2().noChest;}
+    if(rc.lucky)rotNote=RX2().luckyT;
+    if(rk&&rc.ok)rotNextS=rotNext(rk,rc.strong);
+    if(rc.round)setTimeout(()=>{toast(RX2().round(rc.roundN),4500);burst();},1800);
   }else pendingChests=[];
   if(sess.mode==='assess')S.assessDone=true;
   if(sess.world&&complete&&n>=3){const st=S.wstats[sess.world]||(S.wstats[sess.world]={m:0,l3:0});st.m++;if(sess.lvl===3)st.l3++;}
@@ -1655,7 +1889,7 @@ function endSession(quit){
   if(cup){
     h+=`<div class="reward"><div class="buddy" style="justify-content:center"><div class="av">${S.buddy}</div><div class="bubble" style="flex:0 1 auto">${msg('end')}</div></div>
         <div class="cupbig">${cup===3?'🏆':cup===2?'🥈':'🥉'}</div><h2>${t('youWon',t('cupN')[cup])}</h2>
-        <div id="chestBox">${chestBoxHTML()}</div></div>`;
+        ${rotNote?`<p style="font-weight:800;margin:6px 0">${rotNote}</p>`:''}<div id="chestBox">${chestBoxHTML()}</div></div>`;
   }else h+=`<h2>${sess.mode==='assess'?t('assessDone'):'⭐'}</h2>`;
   h+=`<p style="font-size:20px;text-align:center">${t('earned',sess.stars)}</p>
     <div class="stats"><div><b style="color:var(--ok)">${fast}</b>${t('fastL')}</div><div><b style="color:var(--warn)">${slow}</b>${t('slowL')}</div><div><b style="color:var(--bad)">${bad}</b>${t('badL')}</div></div>
@@ -1663,6 +1897,7 @@ function endSession(quit){
   if(probs.length)h+=`<h3 style="margin-top:12px">${t('toWork')}</h3><div class="list">`+probs.slice(0,10).map(x=>{const q=makeQ(x.key);
       return `<div class="li" onclick="showAllStrats('${x.key}')"><span>${q.w?q.short:`${q.text} = ${ansText(q)}`}</span><span class="tag ${x.ok?'slow':'bad'}">${x.ok?x.t.toFixed(1)+' s':t('wrongT')}</span></div>`;}).join('')+`</div>`;
   if(sess.mode==='assess'&&sess.kind==='mul')h+=`<h3 style="margin-top:12px">${t('heatMulT')}</h3>`+heatMul();
+  if(rotNextS)h+=`<button class="big-btn hero" style="margin-top:14px;width:100%" onclick="rotNextGo('${rotNextS.k}')"><span>${rotNextS.fav?RX2().nextFav(subjName(rotNextS.k)):RX2().nextCh(subjName(rotNextS.k))}</span></button>`;
   h+=`<div class="row" style="margin-top:16px">`+
      (focusKeys.length?`<button class="btn ok" onclick='afterResults(${JSON.stringify(focusKeys.slice(0,3))},"${sess.world||''}",${sess.lvl||0})'>${t('trainHard')}</button>`:'')+
      `<button class="btn" onclick='afterResults(null,"${sess.world||''}",${sess.lvl||0})'>${t('another')}</button><button class="btn sec" onclick="go('home')">${t('home')}</button></div>`;
@@ -2374,6 +2609,117 @@ DISC_T.da.numbers=[['Hundreder, tiere, enere','347 = 3 hundreder + 4 tiere + 7 e
 DISC_T.ro.stats=[['Diagrama cu bare','Cu cât e mai înaltă bara, cu atât mai mulți copii au ales acel fruct. Citești numărul pe axa din stânga.'],['Liniuțele de numărare','Numărăm cu liniuțe; a cincea liniuță taie grupul. Un grup = 5. Aici: 5 + 5 + 3 = 13.'],['Sigur, posibil, imposibil','Mâine răsare soarele: sigur. La zar iese 6: posibil. Pisica vorbește: imposibil!']];
 DISC_T.da.stats=[['Søjlediagrammet','Jo højere søjlen er, jo flere børn har valgt den frugt. Tallet aflæser du på aksen til venstre.'],['Tællestreger','Vi tæller med streger; den femte streg går på tværs af bundtet. Et bundt = 5. Her: 5 + 5 + 3 = 13.'],['Sikkert, muligt, umuligt','Solen står op i morgen: sikkert. Terningen viser 6: muligt. Katten taler: umuligt!']];
 
+/* ======================================================================
+   🌿 NATUR & TEKNOLOGI  +  🍕 FRACȚII ȘI HĂRȚI
+   După Fælles Mål (natur/teknologi după clasa a 4-a; matematică după clasa a 3-a).
+   Fiecare termen apare și în daneză, ca să-l recunoască la școală.
+   ====================================================================== */
+const NL=()=>S.lang==='da'?'da':'ro';
+/* fiecare fapt: e = emoji, ro/da = [întrebare, răspuns corect, greșit, greșit], x = explicația scurtă */
+const NAT={
+ weather:[
+  {e:'🌧️',ro:['Cu ce măsori cât a plouat?','pluviometrul','termometrul','busola'],da:['Hvad måler man nedbør med?','en regnmåler','et termometer','et kompas'],xro:'Pluviometrul e un vas cu gradații: după ploaie citești câți milimetri de apă s-au strâns.',xda:'Regnmåleren er et bæger med streger: efter regnen aflæser du, hvor mange millimeter vand der er kommet.'},
+  {e:'🌡️',ro:['Cu ce măsori cât de cald sau de frig e afară?','termometrul','pluviometrul','rigla'],da:['Hvad måler man temperaturen med?','et termometer','en regnmåler','en lineal'],xro:'Termometrul arată temperatura în grade Celsius (°C). Apa îngheață la 0 °C.',xda:'Termometeret viser temperaturen i grader celsius (°C). Vand fryser ved 0 °C.'},
+  {e:'💨',ro:['Cu ce măsori cât de tare bate vântul?','anemometrul','termometrul','cântarul'],da:['Hvad måler man vindens styrke med?','en vindmåler','et termometer','en vægt'],xro:'Anemometrul are niște cupe care se învârt: cu cât bate vântul mai tare, cu atât se învârt mai repede.',xda:'Vindmåleren har små skåle, der drejer rundt: jo hårdere det blæser, jo hurtigere drejer de.'},
+  {e:'🧭',ro:['Ce îți arată din ce direcție bate vântul?','girueta (cocoșul de vânt)','pluviometrul','termometrul'],da:['Hvad viser, hvor vinden kommer fra?','en vejrhane','en regnmåler','et termometer'],xro:'Girueta se întoarce cu vârful spre direcția din care vine vântul.',xda:'Vejrhanen drejer, så den peger mod den retning, vinden kommer fra.'},
+  {e:'☁️',ro:['Ce se întâmplă cu apa dintr-o baltă când e soare?','se evaporă și urcă în aer','intră în pământ și se face piatră','se face gheață'],da:['Hvad sker der med vandet i en vandpyt, når solen skinner?','det fordamper og stiger op i luften','det bliver til sten','det bliver til is'],xro:'Apa se evaporă, urcă, se răcește sus și formează nori. Din nori cade apoi ploaia: acesta e circuitul apei.',xda:'Vandet fordamper, stiger op, bliver afkølet og danner skyer. Fra skyerne falder det som regn: det er vandets kredsløb.'},
+  {e:'⛈️',ro:['Ce vezi întâi la o furtună?','fulgerul, apoi auzi tunetul','tunetul, apoi vezi fulgerul','le vezi și le auzi mereu deodată'],da:['Hvad opdager man først i et tordenvejr?','lynet, og så tordenen','tordenen, og så lynet','altid begge på samme tid'],xro:'Lumina merge mult mai repede decât sunetul. Numără secundele până la tunet și împarte la 3: afli câți km e furtuna.',xda:'Lys er meget hurtigere end lyd. Tæl sekunderne til tordenen og del med 3: så ved du, hvor mange km væk uvejret er.'}],
+ sort:[
+  {e:'🍄',ro:['Ce este un hrib?','o ciupercă','o plantă','un animal'],da:['Hvad er en karljohan?','en svamp','en plante','et dyr'],xro:'Ciupercile nu sunt plante: nu au frunze verzi și nu își fac hrana din lumina soarelui.',xda:'Svampe er ikke planter: de har ingen grønne blade og laver ikke føde af sollys.'},
+  {e:'🪨',ro:['Ce este granitul?','o rocă','o plantă','o ciupercă'],da:['Hvad er granit?','en bjergart','en plante','en svamp'],xro:'Rocile nu sunt vii. În Danemarca găsești pe plajă multe pietre aduse de ghețari, ca granitul și cremenea.',xda:'Bjergarter er ikke levende. På danske strande finder man mange sten, som isen har bragt hertil, fx granit og flint.'},
+  {e:'🌳',ro:['Ce este fagul?','o plantă (un copac)','un animal','o rocă'],da:['Hvad er en bøg?','en plante (et træ)','et dyr','en bjergart'],xro:'Fagul e copacul național al Danemarcei. Plantele își fac hrana din lumină, apă și aer.',xda:'Bøgen er Danmarks nationaltræ. Planter laver deres føde af lys, vand og luft.'},
+  {e:'🐝',ro:['Ce este albina?','un animal (o insectă)','o plantă','o ciupercă'],da:['Hvad er en bi?','et dyr (et insekt)','en plante','en svamp'],xro:'Insectele au 6 picioare și corpul împărțit în 3 părți.',xda:'Insekter har 6 ben, og kroppen er delt i 3 dele.'},
+  {e:'🕷️',ro:['Câte picioare are un păianjen?','8','6','4'],da:['Hvor mange ben har en edderkop?','8','6','4'],xro:'Păianjenul nu e insectă: are 8 picioare. Insectele au 6.',xda:'Edderkoppen er ikke et insekt: den har 8 ben. Insekter har 6.'},
+  {e:'🐋',ro:['Ce fel de animal e balena?','un mamifer','un pește','o pasăre'],da:['Hvilken slags dyr er en hval?','et pattedyr','en fisk','en fugl'],xro:'Balena respiră aer prin plămâni și își hrănește puii cu lapte, ca toate mamiferele.',xda:'Hvalen ånder luft med lunger og giver sine unger mælk, ligesom alle pattedyr.'},
+  {e:'🐸',ro:['Ce este broasca?','un amfibian','un pește','o reptilă'],da:['Hvad er en frø?','en padde','en fisk','et krybdyr'],xro:'Amfibienii trăiesc și în apă, și pe uscat. Mormolocul respiră prin branhii, broasca mare prin plămâni și piele.',xda:'Padder lever både i vand og på land. Haletudsen ånder med gæller, den voksne frø med lunger og hud.'}],
+ waste:[
+  {e:'🍌',ro:['Unde arunci o coajă de banană?','la resturi alimentare','la plastic','la sticlă'],da:['Hvor skal en bananskræl hen?','madaffald','plast','glas'],xro:'Din resturile alimentare se face biogaz și îngrășământ pentru câmpuri.',xda:'Madaffald bliver til biogas og gødning til markerne.'},
+  {e:'🫙',ro:['Unde arunci un borcan gol de gem?','la sticlă','la hârtie','la resturi alimentare'],da:['Hvor skal et tomt syltetøjsglas hen?','glas','papir','madaffald'],xro:'Sticla se poate topi și refolosi de foarte multe ori.',xda:'Glas kan smeltes om og genbruges mange gange.'},
+  {e:'🥫',ro:['Unde arunci o cutie de conserve goală?','la metal','la hârtie','la textile'],da:['Hvor skal en tom konservesdåse hen?','metal','papir','tekstil'],xro:'Metalul se topește și se face din el ceva nou, de exemplu o bicicletă.',xda:'Metal bliver smeltet om til noget nyt, fx en cykel.'},
+  {e:'📰',ro:['Unde arunci un ziar vechi?','la hârtie','la metal','la sticlă'],da:['Hvor skal en gammel avis hen?','papir','metal','glas'],xro:'Din hârtia veche se face hârtie nouă și se salvează copaci.',xda:'Af gammelt papir laver man nyt papir og sparer træer.'},
+  {e:'📦',ro:['Unde arunci o cutie de carton?','la carton','la resturi alimentare','la sticlă'],da:['Hvor skal en papkasse hen?','pap','madaffald','glas'],xro:'Cartonul se pliază ca să ocupe puțin loc în container.',xda:'Pap skal foldes sammen, så det fylder mindre i containeren.'},
+  {e:'🔋',ro:['Unde duci o baterie veche?','la deșeuri periculoase','la resturi alimentare','la hârtie'],da:['Hvor skal et gammelt batteri hen?','farligt affald','madaffald','papir'],xro:'Bateriile au substanțe care fac rău naturii: nu le arunci niciodată la gunoiul obișnuit.',xda:'Batterier indeholder stoffer, der skader naturen: de må aldrig i restaffaldet.'},
+  {e:'🧴',ro:['Unde arunci o sticlă goală de șampon?','la plastic','la sticlă','la hârtie'],da:['Hvor skal en tom shampooflaske hen?','plast','glas','papir'],xro:'Plasticul spălat se poate transforma în lucruri noi, de exemplu în fleece pentru haine.',xda:'Rent plast kan blive til nye ting, fx fleece til tøj.'}],
+ body:[
+  {e:'❤️',ro:['Ce pompează sângele prin tot corpul?','inima','plămânii','stomacul'],da:['Hvad pumper blodet rundt i kroppen?','hjertet','lungerne','maven'],xro:'Inima e un mușchi cât pumnul tău. Bate cam de 100 000 de ori pe zi.',xda:'Hjertet er en muskel på størrelse med din knytnæve. Det slår cirka 100.000 gange om dagen.'},
+  {e:'🫁',ro:['Cu ce respirăm?','cu plămânii','cu inima','cu ficatul'],da:['Hvad trækker vi vejret med?','lungerne','hjertet','leveren'],xro:'Plămânii iau oxigenul din aer și îl dau sângelui. Expirăm dioxid de carbon.',xda:'Lungerne tager ilt fra luften og giver det til blodet. Vi ånder kuldioxid ud.'},
+  {e:'🦴',ro:['Ce ține corpul drept și îl ajută să se miște?','scheletul, împreună cu mușchii','pielea','sângele'],da:['Hvad holder kroppen oppe og hjælper den med at bevæge sig?','skelettet sammen med musklerne','huden','blodet'],xro:'Un adult are 206 oase. Mușchii trag de oase și așa ne mișcăm.',xda:'En voksen har 206 knogler. Musklerne trækker i knoglerne, og så bevæger vi os.'},
+  {e:'🧠',ro:['Ce organ ne ajută să gândim și să ne amintim?','creierul','inima','stomacul'],da:['Hvilket organ tænker og husker?','hjernen','hjertet','maven'],xro:'Creierul trimite semnale prin nervi către tot corpul, foarte repede.',xda:'Hjernen sender signaler gennem nerverne til hele kroppen, meget hurtigt.'},
+  {e:'🏃',ro:['De ce respiri mai repede când alergi?','mușchii au nevoie de mai mult oxigen','ca să te răcorești','ca să faci mai mult zgomot'],da:['Hvorfor trækker du vejret hurtigere, når du løber?','musklerne skal bruge mere ilt','for at blive kølet af','for at larme mere'],xro:'Când alergi, și inima bate mai repede, ca să ducă mai mult sânge cu oxigen la mușchi. Pune mâna pe piept după ce alergi!',xda:'Når du løber, slår hjertet også hurtigere for at bringe mere blod med ilt ud til musklerne. Mærk efter, når du har løbet!'}],
+ space:[
+  {e:'🌍',ro:['De ce avem zi și noapte?','Pământul se învârte în jurul lui','Soarele se stinge noaptea','Luna acoperă Soarele'],da:['Hvorfor har vi dag og nat?','Jorden drejer rundt om sig selv','Solen slukker om natten','Månen dækker Solen'],xro:'Pământul face o rotație în 24 de ore. Partea întoarsă spre Soare are zi, cealaltă are noapte.',xda:'Jorden drejer én gang rundt på 24 timer. Den side, der vender mod Solen, har dag, den anden har nat.'},
+  {e:'☀️',ro:['Cât îi ia Pământului să înconjoare Soarele o dată?','un an','o zi','o lună'],da:['Hvor lang tid tager det Jorden at komme én gang rundt om Solen?','et år','en dag','en måned'],xro:'Un an are 365 de zile, iar la fiecare 4 ani 366: anul bisect.',xda:'Et år har 365 dage, og hvert 4. år 366: skudår.'},
+  {e:'🌙',ro:['Ce se învârte în jurul Pământului?','Luna','Soarele','Marte'],da:['Hvad drejer rundt om Jorden?','Månen','Solen','Mars'],xro:'Luna înconjoară Pământul cam într-o lună. De aici vine și cuvântul „lună”!',xda:'Månen kommer rundt om Jorden på cirka en måned. Derfor hedder det „måned”!'},
+  {e:'🌕',ro:['Cum se numește Luna când o vezi ca un cerc întreg?','Lună plină','Lună nouă','Semilună'],da:['Hvad hedder Månen, når den er en hel rund skive?','fuldmåne','nymåne','halvmåne'],xro:'Luna nu are lumina ei: o vedem pentru că o luminează Soarele. La Lună nouă nu o vedem deloc.',xda:'Månen lyser ikke selv: vi ser den, fordi Solen lyser på den. Ved nymåne kan vi slet ikke se den.'},
+  {e:'🌅',ro:['În ce parte răsare Soarele?','la est','la vest','la nord'],da:['I hvilken retning står Solen op?','i øst','i vest','i nord'],xro:'Soarele răsare la est și apune la vest. La amiază e spre sud.',xda:'Solen står op i øst og går ned i vest. Midt på dagen står den i syd.'},
+  {e:'🍂',ro:['De ce sunt iarna zilele scurte în Danemarca?','Pământul e înclinat și nordul e întors de la Soare','Soarele e mai mic iarna','Luna e mai aproape'],da:['Hvorfor er dagene korte om vinteren i Danmark?','Jorden hælder, og nord vender væk fra Solen','Solen er mindre om vinteren','Månen er tættere på'],xro:'Axa Pământului e înclinată. Iarna, nordul primește lumina mai puțin timp; vara invers, de aceea vara sunt zile foarte lungi.',xda:'Jordens akse hælder. Om vinteren får nord lys i kortere tid; om sommeren omvendt, derfor er sommerdagene så lange.'}],
+ adapt:[
+  {e:'🐻‍❄️',ro:['Cum rezistă ursul polar la frig?','are blană groasă și un strat gros de grăsime','doarme toată ziua la soare','bea apă caldă'],da:['Hvordan klarer isbjørnen kulden?','den har tyk pels og et tykt lag fedt','den sover i solen hele dagen','den drikker varmt vand'],xro:'Sub blana albă, pielea ursului polar e neagră și prinde căldura soarelui.',xda:'Under den hvide pels er isbjørnens hud sort, så den fanger solens varme.'},
+  {e:'🐪',ro:['Ce o ajută pe cămilă să trăiască în deșert?','poate sta multe zile fără să bea apă','are branhii','înoată foarte bine'],da:['Hvad hjælper kamelen med at leve i ørkenen?','den kan klare sig mange dage uden at drikke','den har gæller','den svømmer rigtig godt'],xro:'În cocoașă cămila ține grăsime, nu apă. Din grăsime își face energie când nu are mâncare.',xda:'I pukkelen gemmer kamelen fedt, ikke vand. Fedtet bliver til energi, når den ikke har mad.'},
+  {e:'🐟',ro:['Cu ce respiră peștii sub apă?','cu branhiile','cu plămânii','cu solzii'],da:['Hvad ånder fisk med under vandet?','gæller','lunger','skæl'],xro:'Branhiile scot oxigenul care e amestecat în apă.',xda:'Gællerne tager den ilt, der er opløst i vandet.'},
+  {e:'🦔',ro:['Ce face ariciul iarna, când nu găsește mâncare?','hibernează (doarme toată iarna)','zboară spre sud','își face blană albă'],da:['Hvad gør pindsvinet om vinteren, når der ikke er mad?','det går i dvale','det flyver sydpå','det får hvid pels'],xro:'În hibernare inima ariciului bate foarte încet și corpul se răcește, ca să consume puțină energie.',xda:'I dvale slår pindsvinets hjerte meget langsomt, og kroppen bliver kold, så den bruger meget lidt energi.'},
+  {e:'🦢',ro:['De ce zboară multe păsări spre sud toamna?','găsesc acolo mâncare și căldură','le e frică de zăpadă','vor să vadă marea'],da:['Hvorfor flyver mange fugle sydpå om efteråret?','der er mad og varme','de er bange for sne','de vil se havet'],xro:'Se numesc păsări migratoare, de exemplu rândunica și barza. Primăvara se întorc.',xda:'De hedder trækfugle, fx svalen og storken. Om foråret kommer de tilbage.'}],
+ product:[
+  {e:'📄',ro:['Din ce se face hârtia?','din lemn (copaci)','din nisip','din lapte'],da:['Hvad laver man papir af?','træ','sand','mælk'],xro:'Lemnul se macină și se amestecă cu apă într-o pastă, care se presează și se usucă.',xda:'Træet bliver malet og blandet med vand til en masse, som bliver presset og tørret.'},
+  {e:'🥛',ro:['Din ce se face brânza?','din lapte','din grâu','din cartofi'],da:['Hvad laver man ost af?','mælk','hvede','kartofler'],xro:'Danemarca e cunoscută pentru brânzeturi și unt făcute din laptele vacilor.',xda:'Danmark er kendt for ost og smør lavet af komælk.'},
+  {e:'🪟',ro:['Din ce se face sticla?','din nisip, topit la foc foarte mare','din gheață','din plastic'],da:['Hvad laver man glas af?','sand, der smeltes ved meget høj varme','is','plast'],xro:'Nisipul se topește la peste 1500 °C și devine o pastă care se poate sufla și modela.',xda:'Sand smelter ved over 1500 °C og bliver til en masse, man kan puste og forme.'},
+  {e:'👕',ro:['Din ce se face un tricou de bumbac?','dintr-o plantă: bumbacul','din lână de oaie','din lemn'],da:['Hvad laver man en bomulds-T-shirt af?','en plante: bomuld','fåreuld','træ'],xro:'Bumbacul crește ca niște ghemotoace albe pe o plantă; fibrele se torc în fir.',xda:'Bomuld vokser som hvide totter på en plante; fibrene bliver spundet til tråd.'},
+  {e:'🍫',ro:['Din ce se face ciocolata?','din boabele arborelui de cacao','din cafea','din castane'],da:['Hvad laver man chokolade af?','bønner fra kakaotræet','kaffe','kastanjer'],xro:'Arborele de cacao crește doar în țări calde, aproape de Ecuator.',xda:'Kakaotræet vokser kun i varme lande tæt på ækvator.'},
+  {e:'⚡',ro:['De unde vine mare parte din curentul electric din Danemarca?','de la morile de vânt','de la vulcani','de la Lună'],da:['Hvor kommer en stor del af strømmen i Danmark fra?','vindmøller','vulkaner','Månen'],xro:'Danemarca produce cam jumătate din curentul electric cu ajutorul vântului.',xda:'Danmark laver omkring halvdelen af sin strøm med vindmøller.'}]
+};
+function natQ(type,i){const f=NAT[type][i],L=NL(),q=f[L],x=L==='da'?f.xda:f.xro;
+  const opt=j=>L==='ro'?`${q[j]}<br><small class="muted" style="font-size:.75em">🇩🇰 ${f.da[j]}</small>`:q[j];
+  const r=mc(opt(1),[opt(2),opt(3)],q[1]);
+  return {...r,prompt:q[0],vis:`<div style="font-size:64px;text-align:center">${f.e}</div>`,short:`${f.e} ${q[0]} → ${q[1]}${L==='ro'?' (🇩🇰 '+f.da[1]+')':''}`,say:q[0],
+    strats:[card('💡',L==='da'?'Vidste du…?':'Știai că…?',[x,...(L==='ro'?[`🇩🇰 În daneză: <b>${f.da[1]}</b>`]:[])])]};}
+GEN.natur={};
+[['weather',1],['sort',1],['waste',1],['body',2],['space',2],['adapt',2],['product',3]].forEach(([t,l])=>{GEN.natur[t]=[l,()=>[rnd(NAT[t].length)],([i])=>natQ(t,i%NAT[t].length)];});
+/* --- 🍕 fracții și hărți --- */
+const FRN={2:['o jumătate','en halv','½'],3:['o treime','en tredjedel','⅓'],4:['un sfert','en fjerdedel','¼']};
+const frName=n=>`${FRN[n][2]} · ${FRN[n][S.lang==='da'?1:0]}`;
+function fracSVG(n,shape){const W=200,H=100;let h=`<svg viewBox="0 0 ${W+4} ${H+4}" style="width:220px">`;
+  if(shape==='c'){const cx=W/2+2,cy=H/2+2,r=48;h=`<svg viewBox="0 0 104 104" style="width:140px">`;
+    for(let k=0;k<n;k++){const a0=-Math.PI/2+k*2*Math.PI/n,a1=a0+2*Math.PI/n;const p=(a)=>`${52+48*Math.cos(a)},${52+48*Math.sin(a)}`;
+      h+=`<path d="M52,52 L${p(a0)} A48,48 0 ${n<2?1:0},1 ${p(a1)} Z" fill="${k===0?'#ffb547':'#fff'}" stroke="#2b2350" stroke-width="2"/>`;}return h+'</svg>';}
+  for(let k=0;k<n;k++)h+=`<rect x="${2+k*W/n}" y="2" width="${W/n}" height="${H}" fill="${k===0?'#7cc4ff':'#fff'}" stroke="#2b2350" stroke-width="2"/>`;return h+'</svg>';}
+const COLS='ABCDE';
+function fgridSVG(c,r,em,c2,r2){const N=5,s=34,o=24;let h=`<svg viewBox="0 0 ${o+N*s+4} ${o+N*s+24}" style="width:230px">`;
+  for(let i=0;i<N;i++){h+=`<text x="${o+i*s+s/2}" y="${o+N*s+18}" font-size="14" text-anchor="middle" font-weight="800">${COLS[i]}</text><text x="${o-8}" y="${o+(N-1-i)*s+s/2+5}" font-size="14" text-anchor="middle" font-weight="800">${i+1}</text>`;
+    for(let j=0;j<N;j++)h+=`<rect x="${o+i*s}" y="${o+j*s}" width="${s}" height="${s}" fill="#fff" stroke="#b9b2dc"/>`;}
+  const at=(cc,rr,e)=>`<text x="${o+cc*s+s/2}" y="${o+(N-1-rr)*s+s/2+8}" font-size="22" text-anchor="middle">${e}</text>`;
+  h+=at(c,r,em);if(c2!=null)h+=at(c2,r2,'🏁');return h+'</svg>';}
+const gcell=(c,r)=>COLS[c]+(r+1);
+const FT=()=>S.lang==='da'?{shape:'Hvor stor en del er farvet?',half:(n,e)=>`Hvad er halvdelen af ${n} ${e}?`,quart:(n,e)=>`Hvad er en fjerdedel af ${n} ${e}?`,cmp:'Hvad er mest af den samme pizza?',
+   grid:'Hvilket felt står stjernen i? (bogstav + tal)',move:(a,b,c,d)=>`Mariehønen går ${a} felt${a>1?'er':''} ${b} og ${c} felt${c>1?'er':''} ${d}. Hvilket felt ender den i?`,R:'til højre',Lf:'til venstre',U:'op',D:'ned',
+   hT:'Halvdelen',hL:n=>`Del i 2 lige store bunker: ${n} : 2 = ${n/2}`,qT:'En fjerdedel',qL:n=>`Del i 4 lige store bunker: ${n} : 4 = ${n/4}`,cT:'Flere stykker = mindre stykker',cL:'Deler du pizzaen i flere stykker, bliver hvert stykke mindre. ½ er mere end ⅓, og ⅓ er mere end ¼.',
+   sT:'Tæl de lige store dele',sL:'Tæl hvor mange lige store dele, der er i alt. 1 farvet del af 2 = ½, af 3 = ⅓, af 4 = ¼.',gT:'Først bogstavet, så tallet',gL:'Find bogstavet nedenunder (kolonnen) og tallet ude til venstre (rækken).'}
+ :{shape:'Ce parte e colorată?',half:(n,e)=>`Cât e jumătate din ${n} ${e}?`,quart:(n,e)=>`Cât e un sfert din ${n} ${e}?`,cmp:'Ce e mai mult din aceeași pizza?',
+   grid:'În ce pătrățel e steaua? (literă + număr)',move:(a,b,c,d)=>`Buburuza merge ${a} ${a>1?'pătrățele':'pătrățel'} ${b} și ${c} ${c>1?'pătrățele':'pătrățel'} ${d}. În ce pătrățel ajunge?`,R:'la dreapta',Lf:'la stânga',U:'în sus',D:'în jos',
+   hT:'Jumătatea',hL:n=>`Împarți în 2 grămezi egale: ${n} : 2 = ${n/2}`,qT:'Sfertul',qL:n=>`Împarți în 4 grămezi egale: ${n} : 4 = ${n/4}`,cT:'Mai multe bucăți = bucăți mai mici',cL:'Dacă tai pizza în mai multe bucăți, fiecare bucată e mai mică. ½ e mai mult decât ⅓, iar ⅓ e mai mult decât ¼.',
+   sT:'Numără părțile egale',sL:'Numără câte părți egale sunt în total. 1 parte colorată din 2 = ½, din 3 = ⅓, din 4 = ¼.',gT:'Întâi litera, apoi numărul',gL:'Găsește litera de jos (coloana) și numărul din stânga (rândul).'};
+const FREM=['🍬','🍓','🥚','🍪','🔴'];
+GEN.fracmap={
+ fshape:[1,()=>[2+rnd(3),rnd(2)],([n,sh])=>{const r=mc(frName(n),[2,3,4].filter(k=>k!==n).map(frName),FRN[n][2]);return {...r,prompt:FT().shape,vis:fracSVG(n,sh?'c':'r'),short:`1 / ${n} = ${FRN[n][2]}`,strats:[card('🍕',FT().sT,FT().sL)]};}],
+ fhalf:[1,()=>[2*(1+rnd(10)),rnd(FREM.length)],([n,e])=>({kind:'num',ans:n/2,prompt:FT().half(n,FREM[e]),vis:`<div style="font-size:28px;letter-spacing:2px;max-width:280px;margin:auto;text-align:center">${FREM[e].repeat(n)}</div>`,short:`½ · ${n} = ${n/2}`,strats:[card('✂️',FT().hT,FT().hL(n))]})],
+ grid:[1,()=>[rnd(5),rnd(5)],([c,r])=>{const ok=gcell(c,r),w=[gcell(r,c),gcell((c+1)%5,r),gcell(c,(r+1)%5),gcell((c+4)%5,r)].filter(x=>x!==ok);const r2=mc(ok,[...new Set(w)].slice(0,3));return {...r2,prompt:FT().grid,vis:fgridSVG(c,r,'⭐'),short:`⭐ = ${ok}`,strats:[card('🗺️',FT().gT,FT().gL)]};}],
+ fquart:[2,()=>[4*(1+rnd(6)),rnd(FREM.length)],([n,e])=>({kind:'num',ans:n/4,prompt:FT().quart(n,FREM[e]),vis:`<div style="font-size:28px;letter-spacing:2px;max-width:280px;margin:auto;text-align:center">${FREM[e].repeat(n)}</div>`,short:`¼ · ${n} = ${n/4}`,strats:[card('✂️',FT().qT,FT().qL(n))]})],
+ fcmp:[2,()=>{const p=pick([[2,3],[2,4],[3,4]]);return Math.random()<.5?p:[p[1],p[0]];},([a,b])=>{const big=Math.min(a,b);const r=mc(FRN[big][2],[FRN[Math.max(a,b)][2],S.lang==='da'?'de er lige store':'sunt la fel'],FRN[big][2]);
+   return {...r,prompt:FT().cmp,vis:`<div style="display:flex;gap:12px;justify-content:center;align-items:center">${fracSVG(a,'c')}<b style="font-size:26px">${FRN[a][2]}</b><span style="width:12px"></span>${fracSVG(b,'c')}<b style="font-size:26px">${FRN[b][2]}</b></div>`,short:`${FRN[big][2]} > ${FRN[Math.max(a,b)][2]}`,strats:[card('🍕',FT().cT,FT().cL)]};}],
+ gmove:[2,()=>{let c,r,dx,dy;do{c=rnd(5);r=rnd(5);dx=rnd(5)-2;dy=rnd(5)-2;}while((!dx&&!dy)||c+dx<0||c+dx>4||r+dy<0||r+dy>4||!dx||!dy);return [c,r,dx+2,dy+2];},([c,r,dx,dy])=>{dx-=2;dy-=2;const T=FT(),c2=c+dx,r2=r+dy,ok=gcell(c2,r2);
+   const w=[gcell(c-dx<0||c-dx>4?c:c-dx,r2),gcell(c2,r-dy<0||r-dy>4?r:r-dy),gcell(c+dy>=0&&c+dy<=4?c+dy:c,r+dx>=0&&r+dx<=4?r+dx:r)].filter(x=>x!==ok);const rr=mc(ok,[...new Set(w)].slice(0,3).concat(w.length?[]:[gcell(c,r)]));
+   return {...rr,prompt:T.move(Math.abs(dx),dx>0?T.R:T.Lf,Math.abs(dy),dy>0?T.U:T.D)+` (🐞 ${gcell(c,r)})`,vis:fgridSVG(c,r,'🐞'),short:`${gcell(c,r)} → ${ok}`,strats:[card('🗺️',T.gT,[T.gL,`${gcell(c,r)} → ${ok}`])]};}]
+};
+WORLDS.push(...(MATH_ONLY?['fracmap']:['natur','fracmap']));WE.natur='🌿';WE.fracmap='🍕';
+Object.assign(WTXT.ro.names,{natur:'Natur & teknologi',fracmap:'Fracții și hărți'});Object.assign(WTXT.da.names,{natur:'Natur/teknologi',fracmap:'Brøker og kort'});
+Object.assign(WTXT.ro.subs,{natur:'vreme, corp, spațiu, gunoi (cu cuvinte în daneză)',fracmap:'½, ¼, rețele ca pe hartă'});Object.assign(WTXT.da.subs,{natur:'vejr, kroppen, rummet, affald',fracmap:'½, ¼ og rutenet'});
+Object.assign(WTXT.ro.ach,{natur:'Mica cercetătoare',fracmap:'Exploratoarea hărților'});Object.assign(WTXT.da.ach,{natur:'Lille forsker',fracmap:'Kortlæser'});
+DISC_V.natur=[()=>`<div style="font-size:54px;text-align:center">🌡️ 🌧️ 💨</div>`,()=>`<div style="font-size:54px;text-align:center">❤️ 🫁 🦴</div>`,()=>`<div style="font-size:54px;text-align:center">🌍 ☀️ 🌙</div>`,()=>`<div style="font-size:48px;text-align:center">🍌 🫙 🥫 📰 🔋</div>`];
+DISC_T.ro.natur=[['Vremea','La natur/teknologi măsurați vremea: temperatura cu termometrul (termometer), ploaia cu pluviometrul (regnmåler) și vântul cu anemometrul (vindmåler).'],['Corpul tău','Inima (hjertet) pompează sângele, plămânii (lungerne) respiră, iar scheletul (skelettet) și mușchii (musklerne) te țin și te mișcă.'],['Pământul, Soarele și Luna','Pământul (Jorden) se învârte în jurul lui în 24 de ore: zi și noapte. În jurul Soarelui (Solen) merge într-un an. Luna (Månen) merge în jurul Pământului.'],['Sortăm gunoiul','În Danemarca sortăm gunoiul: madaffald, glas, metal, papir, pap, plast și farligt affald. Așa se refolosește aproape tot!']];
+DISC_T.da.natur=[['Vejret','I natur/teknologi måler I vejret: temperaturen med et termometer, regnen med en regnmåler og vinden med en vindmåler.'],['Din krop','Hjertet pumper blodet, lungerne trækker vejret, og skelettet og musklerne holder dig oppe og får dig til at bevæge dig.'],['Jorden, Solen og Månen','Jorden drejer rundt om sig selv på 24 timer: dag og nat. Rundt om Solen tager det et år. Månen drejer rundt om Jorden.'],['Vi sorterer affald','I Danmark sorterer vi affaldet: madaffald, glas, metal, papir, pap, plast og farligt affald. Så kan næsten alt genbruges!']];
+DISC_V.fracmap=[()=>fracSVG(2,'c'),()=>fracSVG(4,'r'),()=>fgridSVG(1,2,'⭐')];
+DISC_T.ro.fracmap=[['O jumătate: ½','Tai o pizza în 2 bucăți egale. O bucată e o jumătate: ½ (în daneză: en halv).'],['Un sfert: ¼','Împarți în 4 părți egale. O parte e un sfert: ¼ (en fjerdedel). Jumătate din 8 e 4, un sfert din 8 e 2.'],['Rețeaua ca pe hartă','Fiecare pătrățel are o literă (coloana) și un număr (rândul). Steaua e în B3. Așa găsești locuri pe hărți!']];
+DISC_T.da.fracmap=[['En halv: ½','Skær en pizza i 2 lige store stykker. Ét stykke er en halv: ½.'],['En fjerdedel: ¼','Del i 4 lige store dele. Én del er en fjerdedel: ¼. Halvdelen af 8 er 4, en fjerdedel af 8 er 2.'],['Rutenet som et kort','Hvert felt har et bogstav (kolonnen) og et tal (rækken). Stjernen står i B3. Sådan finder man steder på et kort!']];
+
 
 /* ======================================================================
    TESTUL CEL MARE / DEN STORE PRØVE  — ca testul național (45 min, 3 părți)
@@ -2701,14 +3047,15 @@ function readAch(){const a=RX().ach,D=RD(),ds=new Set(D.logs.map(l=>l.d)).size,t
 let curWorld=null,discI=0;
 function renderWorlds(){
   $('wTitle').textContent=WD().title;
-  $('worldList').innerHTML=WORLDS.map(w=>`<div class="li" onclick="openWorld('${w}')" style="flex-direction:column;align-items:stretch">
-    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px">${WE[w]} ${WD().names[w]}${S.wseen[w]?'':`<span class="newtag">${WD().isNew}</span>`}</span><span class="muted" style="font-size:14px">${WD().subs[w]} ➜</span></div>
+  $('worldList').innerHTML=rotTourHTML()+WORLDS.map(w=>`<div class="li" onclick="openWorld('${w}')" style="flex-direction:column;align-items:stretch">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:19px">${WE[w]} ${WD().names[w]}${S.wseen[w]?'':`<span class="newtag">${WD().isNew}</span>`}</span><span class="muted" style="font-size:14px">${rotTag(w)} ${WD().subs[w]} ➜</span></div>
     <div class="wbar"><div style="width:${worldPct(w)}%"></div></div></div>`).join('');
 }
 function openWorld(w){curWorld=w;go('world');}
 function renderWorld(){
   const w=curWorld,lv=[1,2,3].map(l=>{const ts=worldTypes(w,l).filter(t=>GEN[w][t][0]===l);const ok=ts.filter(t=>status(`w|${w}|${t}`)>=3).length;return [l,ok,ts.length];});
-  $('worldBox').innerHTML=`<h2>${WE[w]} ${WD().names[w]}</h2>
+  const rs=rotStatus(w),rl=rs==='ok'&&rotLucky()===w;
+  $('worldBox').innerHTML=`<h2>${WE[w]} ${WD().names[w]}</h2>${rs==='rest'?`<p style="font-weight:800">${RX2().restT}</p>`:rl?`<p style="font-weight:800">${RX2().luckyT}</p>`:''}
     <button class="big-btn hero w2 ${S.wseen[w]?'':'hl'}" onclick="startDisc('${w}')"><span>${WD().discover}</span></button>
     ${lv.filter(([l,ok,n])=>n>0).map(([l,ok,n])=>`<button class="lvbtn" onclick="startWorld('${w}',${l})"><span>${l===3?'🌱':'⭐'.repeat(l)} ${WD().lvl(l)}</span><small>${WD().lvlSub[l]} · ${ok}/${n} ✔</small></button>`).join('')}
     <button class="btn sec" onclick="go('worlds')">${t('back')}</button>`;
@@ -2726,7 +3073,8 @@ function renderDisc(){
   if(S.settings.speak)speak(ti+'. '+tx);
 }
 function discDone(){const w=curWorld;if(!S.wseen[w]){S.wseen[w]=true;S.stars+=5;save();updateHeader();toast('🌱 +5 ⭐');checkAch();}startWorld(w,minLvl(w));}
-function startWorld(w,lvl,forced){
+function startWorld(w,lvl,forced,skip){
+  if(!skip&&!rotGuard(w,()=>startWorld(w,lvl,forced,true)))return;
   curWorld=w;const len=S.settings.len;
   sess={mode:'practice',type:'w',world:w,lvl,queue:buildWorldSession(w,lvl,len,forced),i:0,res:[],stars:0,combo:0,maxC:0,len,
         bonusIdx:2+rnd(Math.max(1,len-3)),halfDone:false,breakDone:false};
@@ -2803,6 +3151,7 @@ function renderParent(){
   const ES=S.settings;$('examSet').innerHTML=`<h3 style="margin:16px 0 4px">📝 ${EX().setTitle}</h3><p style="margin:6px 0 4px"><b>${EX().setDur}</b></p><div class="chips">${[30,45,50].map(v=>`<button class="chip ${(ES.examDur||45)===v?'on':''}" onclick="S.settings.examDur=${v};save();renderParent()">${v}</button>`).join('')}</div>
     <p style="margin:10px 0 4px"><b>${EX().setStuck}</b></p><div class="chips">${[45,60,90].map(v=>`<button class="chip ${(ES.examStuck||60)===v?'on':''}" onclick="S.settings.examStuck=${v};save();renderParent()">${v} s</button>`).join('')}</div>
     <label class="ck" style="margin-top:6px"><input type="checkbox" ${ES.examBreaks!==false?'checked':''} onchange="S.settings.examBreaks=this.checked;save()"><span>${EX().setBrk}</span></label>`;
+  $('rotSet').innerHTML=rotPanel();
   $('ckSound').checked=S.settings.sound;$('ckVib').checked=S.settings.vib;$('ckSpeak').checked=S.settings.speak;$('ckBreaks').checked=S.settings.breaks;$('ckBig').checked=S.settings.big;
 }
 function saveSettings(silent){
@@ -2885,7 +3234,7 @@ function renderHome(){
 }
 function buddyTalk(){$('homeMsg').textContent=msg('tap');sound('ok');}
 function renderMissions(){const m=t('missions');
-  $('missionList').innerHTML=Object.keys(m).map(k=>`<div class="li" onclick="startMission('${k}')"><span style="font-size:19px">${m[k][0]} ${m[k][1]}</span><span class="muted">${m[k][2]} ➜</span></div>`).join('');}
+  $('missionList').innerHTML=rotTourHTML()+Object.keys(m).map(k=>`<div class="li" onclick="startMission('${k}')"><span style="font-size:19px">${m[k][0]} ${m[k][1]}</span><span class="muted">${MIS_KEYS.includes(k)?rotTag('m:'+k):''} ${m[k][2]} ➜</span></div>`).join('');}
 function renderAssessList(){const it=t('assessItems');
   $('assessList').innerHTML=Object.keys(it).map(k=>`<div class="li" onclick="startAssess('${k}')"><span>${it[k][0]}</span><span class="muted">${it[k][1]} ➜</span></div>`).join('');}
 
@@ -2927,13 +3276,179 @@ function toggleSpeak(){S.settings.speak=!S.settings.speak;save();updSpk();if(S.s
 function testVoice(){$('ttsInfo').textContent='…';speak(t('voiceSample',S.name||''),m=>{$('ttsInfo').textContent=m;});}
 if('speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();}catch(e){}}
 
+/* ======================================================================
+   ROTAȚIA LUMILOR / VERDENSRUNDEN
+   Fiecare lume și fiecare misiune dă un cufăr de câte ori e setat pe zi (implicit 1).
+   După aceea „se odihnește” până mâine, iar bufnița îi propune alte lumi.
+   O lume „norocoasă” pe zi (cea neglijată cel mai mult) dă un cufăr cu șanse mai mari.
+   Când a trecut prin TOATE, începe runda următoare și totul se redeschide.
+   Nu se șterge nimic din progres: se adaugă doar S.rot și câteva setări.
+   ====================================================================== */
+const MIS_KEYS=['mix','mul','div','addsub','rem'];
+const ROT_SUBJ=()=>[...WORLDS,...MIS_KEYS.map(k=>'m:'+k)];
+const ROTT={ro:{rest:'🌙 se odihnește',lucky:'✨ provocare norocoasă',gift:'🎁',restT:'🌙 Odihnă până mâine',
+   restP:(n)=>`Ai luat deja cufărul de azi de la <b>${n}</b>. Bravo! 🎉<br>Comorile <b>epice</b> și <b>legendare</b> se ascund acum în alte lumi. Încearcă una dintre acestea:`,
+   restPrac:'Poți exersa și aici, dar fără cufăr.',pracBtn:'Exersez fără cufăr',luckyT:'✨ Provocarea norocoasă de azi: cufăr cu șanse mai mari la epic și legendar!',
+   noChest:'🌙 Aici ai luat deja cufărul de azi. Caută-l în altă lume! ✨',round:k=>`🔄 Ai trecut prin toate lumile! Începe runda ${k}: totul s-a redeschis. 🎉`,
+   tour:(a,b)=>`🗺️ Turul de azi: ${a} din ${b}`,key:'🔑 după o provocare',keyT:'🔑 Lumea ta preferată!',
+   keyP:n=>`La <b>${n}</b> ești deja foarte bună! 💪 Ca să deschizi cufărul de aici, fă întâi <b>o provocare</b>, apoi te întorci. Provocarea cea mai bună de azi:`,
+   nextFav:n=>`🎉 Provocare făcută! Ai deblocat o lume preferată: ${n}`,nextCh:n=>`✨ Următoarea provocare: ${n}`,
+   ft:'Provocare întâi: lumile la care e deja bună dau cufăr doar după o lume mai grea („întâi–apoi”)',imp:'Importanță:',impL:['⭐','⭐⭐','⭐⭐⭐'],mast:'stăpânit',
+   set:'🔄 Rotația lumilor (anti-„doar ce e ușor”)',setP:'Fiecare lume și fiecare misiune dă cufere de un număr limitat de ori pe zi. Apoi se odihnește până mâine, iar copilul e trimis spre lumile pe care le-a ocolit. Una pe zi e „norocoasă” și dă cufere mai bune.',
+   adult:'Doar pentru adulți. Cât face',open:'Deschide',on:'Rotația e pornită',per:'Cufere pe zi din fiecare lume:',mode:'Când o lume se odihnește:',modes:['🔒 e blocată','🏃 se poate exersa, fără cufăr'],
+   subj:'Fiecare lume / misiune:',st:['Normal','Mereu deschisă','Oprită'],today:'azi',wrong:'Nu e corect.'},
+ da:{rest:'🌙 hviler',lucky:'✨ heldig udfordring',gift:'🎁',restT:'🌙 Hviler til i morgen',
+   restP:(n)=>`Du har allerede fået dagens kiste fra <b>${n}</b>. Flot! 🎉<br>De <b>episke</b> og <b>legendariske</b> skatte gemmer sig nu i andre verdener. Prøv en af disse:`,
+   restPrac:'Du kan også øve her, men uden kiste.',pracBtn:'Øv uden kiste',luckyT:'✨ Dagens heldige udfordring: kiste med større chance for episk og legendarisk!',
+   noChest:'🌙 Her har du allerede fået dagens kiste. Find den i en anden verden! ✨',round:k=>`🔄 Du har været i alle verdener! Runde ${k} begynder: alt er åbent igen. 🎉`,
+   tour:(a,b)=>`🗺️ Dagens tur: ${a} af ${b}`,key:'🔑 efter en udfordring',keyT:'🔑 Din yndlingsverden!',
+   keyP:n=>`I <b>${n}</b> er du allerede rigtig god! 💪 For at åbne kisten her skal du først klare <b>en udfordring</b>, så kan du komme tilbage. Dagens bedste udfordring:`,
+   nextFav:n=>`🎉 Udfordring klaret! Du har låst en yndlingsverden op: ${n}`,nextCh:n=>`✨ Næste udfordring: ${n}`,
+   ft:'Udfordring først: verdener, barnet allerede er god til, giver kun kiste efter en sværere verden („først–så”)',imp:'Vigtighed:',impL:['⭐','⭐⭐','⭐⭐⭐'],mast:'mestret',
+   set:'🔄 Verdensrunden (mod „kun det lette”)',setP:'Hver verden og hver mission giver kister et begrænset antal gange om dagen. Derefter hviler den til i morgen, og barnet bliver sendt hen til de verdener, det har undgået. Én om dagen er „heldig” og giver bedre kister.',
+   adult:'Kun for voksne. Hvad er',open:'Åbn',on:'Verdensrunden er slået til',per:'Kister om dagen fra hver verden:',mode:'Når en verden hviler:',modes:['🔒 er den låst','🏃 kan man øve, men uden kiste'],
+   subj:'Hver verden / mission:',st:['Normal','Altid åben','Slået fra'],today:'i dag',wrong:'Ikke rigtigt.'}};
+const RX2=()=>ROTT[S.lang]||ROTT.ro;
+function rotCfg(){const s=S.settings;if(s.rot===undefined)s.rot=true;if(!s.rotN)s.rotN=1;if(!s.rotMode)s.rotMode='lock';if(!s.rotSt)s.rotSt={};return s;}
+function rotState(){const d=todayStr();if(!S.rot||S.rot.d!==d)S.rot={d,c:{},round:1,tok:1,last:(S.rot&&S.rot.last)||{}};S.rot.last=S.rot.last||{};if(S.rot.tok==null)S.rot.tok=1;return S.rot;}
+function subjName(k){if(k.startsWith('m:')){const m=t('missions')[k.slice(2)];return m?m[0]+' '+m[1]:k;}return WE[k]+' '+WD().names[k];}
+function rotActive(){const c=rotCfg();return ROT_SUBJ().filter(k=>c.rotSt[k]!=='off'&&c.rotSt[k]!=='open');}
+/* --- cât de bine stăpânește o lume (0..1), cât de importantă e (1..3) și cât de mult „are nevoie” de ea --- */
+const SUBJ_IMP_DEF={'m:mul':3,'m:div':3,'m:rem':3,'m:addsub':3,numbers:3,clock:3,money:3,'m:mix':2,area:2,units:2,stats:2,shapes:1,solids:1,sym:1,natur:2,fracmap:2};
+function subjKeys(k){if(k.startsWith('m:'))return poolFor(k.slice(2));return GEN[k]?Object.keys(GEN[k]).map(t=>`w|${k}|${t}`):[];}
+function subjMastery(k){const ks=subjKeys(k);if(!ks.length)return 0;const W=[0,.1,.4,.7,.9,1];return ks.reduce((a,x)=>a+W[status(x)],0)/ks.length;}
+function subjImp(k){return (rotCfg().rotImp||{})[k]||SUBJ_IMP_DEF[k]||2;}
+function subjBad(k){const id=k.startsWith('m:')?k.slice(2):k,h=S.history.filter(x=>x.k===id&&x.n).slice(0,3);return h.length?h.reduce((a,x)=>a+x.bad/x.n,0)/h.length:0;}
+function subjNeed(k){const i=subjImp(k);return (1-subjMastery(k))*i+subjBad(k)*i*.5;}
+function subjStrong(k){return subjMastery(k)>=.65&&subjBad(k)<.2;}
+/* lumea norocoasă = provocarea cea mai importantă de azi (cea mai slabă, ponderată cu importanța) */
+function rotLucky(){const act=rotActive().filter(k=>rotStatus(k)==='ok'&&!subjStrong(k));if(!act.length)return '';
+  return act.slice().sort((a,b)=>subjNeed(b)-subjNeed(a))[0];}
+/* starea unei lumi: 'off' oprită de părinte, 'open' mereu deschisă, 'rest' se odihnește, 'ok' are cufăr */
+function rotStatus(k){const c=rotCfg();if(c.rotSt[k]==='off')return 'off';if(!c.rot||c.rotSt[k]==='open')return 'open';
+  const R=rotState();if((R.c[k]||0)>=c.rotN*R.round)return 'rest';
+  if(c.rotFT!==false&&subjStrong(k)&&!(R.tok>0))return 'key';return 'ok';}
+function rotTag(k){const st=rotStatus(k),L=RX2();if(st==='off')return '<span>🔒</span>';if(st==='rest')return `<span class="tag" style="background:#e8e4ff">${L.rest}</span>`;if(st==='key')return `<span class="tag" style="background:#ffe9d6">${L.key}</span>`;
+  if(st==='ok'&&rotLucky()===k)return `<span class="tag" style="background:#fff3c4">${L.lucky}</span>`;if(st==='ok')return `<span style="font-size:18px">${L.gift}</span>`;return '';}
+function rotTourHTML(){const c=rotCfg();if(!c.rot)return '';const act=rotActive(),R=rotState();const done=act.filter(k=>(R.c[k]||0)>=c.rotN*R.round).length;
+  return act.length?`<p class="muted" style="font-size:14px;margin:4px 0 8px">${RX2().tour(done,act.length)}${R.round>1?' · 🔄 '+R.round:''}</p>`:'';}
+/* se apelează înainte de a porni o lume/misiune; întoarce true dacă poate porni */
+let rotPracticeOnly=false;
+function rotGuard(k,startFn){rotPracticeOnly=false;const st=rotStatus(k);if(st==='ok'||st==='open')return true;
+  const L=RX2(),c=rotCfg();let others=ROT_SUBJ().filter(x=>x!==k&&rotStatus(x)==='ok');
+  if(st==='key')others=others.filter(x=>!subjStrong(x));
+  others.sort((a,b)=>subjNeed(b)-subjNeed(a));
+  const lst=others.slice(0,4).map(x=>`<div class="li" onclick="closeModal();rotGoTo('${x}')"><span style="font-size:18px">${subjName(x)}</span>${rotTag(x)}</div>`).join('');
+  const prac=(st==='rest'||st==='key')&&c.rotMode==='practice';
+  if(prac)window._rotPrac=startFn;
+  openModal(st==='key'?L.keyT:L.restT,`<p style="font-size:17px">${st==='off'?'🔒':st==='key'?L.keyP(subjName(k)):L.restP(subjName(k))}</p><div class="list">${lst}</div>${prac?`<p class="muted" style="font-size:14px;margin-top:10px">${L.restPrac}</p><button class="btn sec" onclick="closeModal();rotPracticeOnly=true;window._rotPrac&&window._rotPrac()">${L.pracBtn}</button>`:''}`);
+  sound('ok');return false;}
+function rotGoTo(k){if(k.startsWith('m:'))startMission(k.slice(2));else openWorld(k);}
+/* la final de sesiune: poate primi cufăr? */
+function rotChest(k){const c=rotCfg();if(rotPracticeOnly){rotPracticeOnly=false;return {ok:false};}
+  const st=rotStatus(k);if(st==='open')return {ok:true,lucky:false};if(st!=='ok')return {ok:false};
+  const R=rotState(),lucky=rotLucky()===k,strong=subjStrong(k);R.c[k]=(R.c[k]||0)+1;R.last[k]=R.d;
+  if(c.rotFT!==false){if(strong)R.tok=Math.max(0,(R.tok||0)-1);else R.tok=Math.min(2,(R.tok||0)+1);}
+  let round=false;const act=rotActive();if(act.length&&act.every(x=>(R.c[x]||0)>=c.rotN*R.round)){R.round++;round=true;}
+  return {ok:true,lucky,round,roundN:R.round,strong};}
+/* următoarea aventură propusă după o sesiune: după ceva ușor → provocarea; după o provocare → o lume preferată */
+function rotNext(k,strong){const c=rotCfg();if(!c.rot)return null;const ok=ROT_SUBJ().filter(x=>x!==k&&rotStatus(x)==='ok');if(!ok.length)return null;
+  if(!strong){const fav=ok.filter(subjStrong).sort((a,b)=>subjMastery(b)-subjMastery(a))[0];if(fav)return {k:fav,fav:true};}
+  const ch=ok.filter(x=>!subjStrong(x)).sort((a,b)=>subjNeed(b)-subjNeed(a))[0];return ch?{k:ch,fav:false}:{k:ok[0],fav:subjStrong(ok[0])};}
+function rotNextGo(k){if(S.settings.breaks)startBreak(()=>rotGoTo(k));else rotGoTo(k);}
+/* ---- panoul pentru părinți (protejat de o întrebare pentru adulți) ---- */
+let rotUnlocked=false,rotQ=null;
+function rotPanel(){const L=RX2(),c=rotCfg();
+  if(!rotUnlocked){if(!rotQ)rotQ=[12+rnd(9),13+rnd(9)];
+    return `<h3 style="margin:16px 0 4px">${L.set}</h3><p style="font-size:14px;margin:4px 0">${L.setP}</p><p style="margin:8px 0 4px"><b>${L.adult} ${rotQ[0]} × ${rotQ[1]}?</b></p>
+     <div class="row" style="flex-wrap:nowrap"><input type="text" inputmode="numeric" id="rotIn" autocomplete="off" style="flex:1"><button class="btn sec sm" onclick="rotUnlock()">${L.open}</button></div><p id="rotMsg" style="color:var(--bad);font-weight:700;margin:4px 0"></p>`;}
+  const R=rotState();
+  return `<h3 style="margin:16px 0 4px">${L.set}</h3><p style="font-size:14px;margin:4px 0">${L.setP}</p>
+   <label class="ck"><input type="checkbox" ${c.rot?'checked':''} onchange="S.settings.rot=this.checked;save();renderParent()"><span>${L.on}</span></label>
+   <label class="ck"><input type="checkbox" ${c.rotFT!==false?'checked':''} onchange="S.settings.rotFT=this.checked;save();renderParent()"><span>${L.ft}</span></label>
+   <p style="margin:8px 0 4px"><b>${L.per}</b></p><div class="chips">${[1,2,3].map(v=>`<button class="chip ${c.rotN===v?'on':''}" onclick="S.settings.rotN=${v};save();renderParent()">${v}</button>`).join('')}</div>
+   <p style="margin:8px 0 4px"><b>${L.mode}</b></p><div class="chips">${['lock','practice'].map((m,i)=>`<button class="chip ${c.rotMode===m?'on':''}" onclick="S.settings.rotMode='${m}';save();renderParent()">${L.modes[i]}</button>`).join('')}</div>
+   <p style="margin:10px 0 4px"><b>${L.subj}</b></p><div class="list">${ROT_SUBJ().map(k=>{const v=c.rotSt[k]||'norm';
+     const im=subjImp(k);
+     return `<div class="li" style="cursor:default;flex-wrap:wrap"><span>${subjName(k)} <span class="muted" style="font-size:13px">· ${Math.round(subjMastery(k)*100)}% ${L.mast} · ${L.today}: ${R.c[k]||0}${rotLucky()===k?' · ✨':''}${rotStatus(k)==='key'?' · 🔑':''}</span></span>
+       <span class="chips" style="margin:2px 0">${['norm','open','off'].map((s,i)=>`<button class="chip ${v===s?'on':''}" style="padding:4px 8px;font-size:13px" onclick="rotSetSt('${k}','${s}')">${L.st[i]}</button>`).join('')}</span>
+       <span class="chips" style="margin:2px 0"><span class="muted" style="font-size:13px;align-self:center">${L.imp}</span>${[1,2,3].map(n=>`<button class="chip ${im===n?'on':''}" style="padding:4px 8px;font-size:13px" onclick="rotSetImp('${k}',${n})">${L.impL[n-1]}</button>`).join('')}</span></div>`;}).join('')}</div>`;}
+function rotSetImp(k,n){const c=rotCfg();c.rotImp=c.rotImp||{};c.rotImp[k]=n;save();renderParent();}
+function rotUnlock(){const v=+($('rotIn').value||'').trim();if(rotQ&&v===rotQ[0]*rotQ[1]){rotUnlocked=true;rotQ=null;renderParent();}else{$('rotMsg').textContent=RX2().wrong;rotQ=null;setTimeout(renderParent,900);}}
+function rotSetSt(k,s){const c=rotCfg();if(s==='norm')delete c.rotSt[k];else c.rotSt[k]=s;save();renderParent();}
+
 /* ================= START ================= */
+if(MATH_ONLY){
+  Object.assign(I18N.ro,{app:'Mate-Magie',appShort:'Mate-Magie',obName:'Bună! Eu sunt bufnița de la Mate-Magie. 🦉 Cum te cheamă? Scrie-ți numele aici:'});
+  Object.assign(I18N.da,{app:'Matte-Magi',appShort:'Matte-Magi',obName:'Hej! Jeg er uglen fra Matte-Magi. 🦉 Hvad hedder du? Skriv dit navn her:'});
+  document.head.insertAdjacentHTML('beforeend','<style>.mo-hide{display:none!important}</style>');
+  document.querySelectorAll('#readRemind,[onclick="openRead()"],[onclick="openDiktat()"],[onclick="openLex(0)"]').forEach(e=>e.classList.add('mo-hide'));
+}
 applyI18n();updateHeader();
 if(!S.lang)obStep(1);else if(!S.name)obStep(2);else go('home');
 document.querySelectorAll('#parent input[type=checkbox]').forEach(c=>c.addEventListener('change',()=>{saveSettings(true);if(c.id==='ckSpeak'&&c.checked)testVoice();}));
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 if(IS_TEST){$('testBanner').textContent=t('testBanner');$('testBanner').classList.remove('hidden');}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ===== ACCES CU APROBARE / ADGANG MED GODKENDELSE =====
+   Fiecare telefon nou primește un cod de dispozitiv. Cererea ajunge la proprietar,
+   care o aprobă din pagina lui de administrare (semnătură digitală). Fără aprobare, aplicația nu se deschide.
+   Telefoanele care au deja progres se deschid direct. Progresul nu e atins niciodată. */
+(function(){
+  const KEY='academia_access',DEV='academia_dev',LIC='academia_lic';
+  const OWNER_MAIL='valentinstm.apps@gmail.com';                 /* adresa la care ajung cererile (goală = omul o scrie singur) */
+  const PUB={kty:'EC',crv:'P-256',x:'hetscPK6U--O7w2m-TZ0OX16zpexD1Vr8QIOzYe1wfw',y:'6EpeHMm37weNjxhpEF-Q_ln2OLHs72w3LcL6AdTE28M'};
+  const HOME={'28c837cc':1};            /* codul scurt de acasă (doar „amestecat”) */
+  const REVOKED=[];                     /* coduri de dispozitiv oprite de proprietar */
+  const ls={g:k=>{try{return localStorage.getItem(k);}catch(e){return null;}},s:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}}};
+  const hash=x=>{let h=2166136261;for(const c of 'ugle-akademi:'+x){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0;}return h.toString(16);};
+  const b64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+  let dev=ls.g(DEV);if(!dev){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));dev=[...r].map(x=>A[x%A.length]).join('');dev=dev.slice(0,4)+'-'+dev.slice(4);ls.s(DEV,dev);}
+  async function verify(sig){try{if(REVOKED.includes(dev))return false;const k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+    return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,b64u(sig),new TextEncoder().encode('academia:'+dev));}catch(e){return false;}}
+  const v=ls.g(KEY);
+  if(REVOKED.includes(dev)){/* oprit: cere din nou */}
+  else if(v==='1'||HOME[v])return;
+  else if(!v&&!ls.g(LIC)){try{if(['academia_v1','mateMagie_v1','mateMagie_test','mateMagieMath_test'].some(k=>{const d=JSON.parse(ls.g(k)||'null');return d&&d.stars>0;})){ls.s(KEY,'1');return;}}catch(e){}}
+  let da=/^da/i.test(navigator.language||'');
+  const GA=MATH_ONLY?['🧮 Matte-Magi','🧮 Mate-Magie','Matte-Magi','Mate-Magie']:['🦉 Ugleakademiet','🦉 Academia Bufniței','Ugleakademiet','Academia Bufniței'];
+  const TX=da=>da?{h:GA[0],p:'Appen skal godkendes af ejeren, før den kan bruges på denne telefon.',code:'Denne telefons kode:',send:'📤 Send anmodning',copy:'📋 Kopiér',copied:'Kopieret!',
+     got:'Har du fået et svar? Tryk på linket i beskeden, eller indsæt koden her:',open:'Åbn',bad:'Koden passer ikke til denne telefon.',other:(a,b)=>`Linket er til telefonen ${a}, men denne telefon/browser har koden ${b}. Åbn linket i den samme browser, hvor koden ${a} blev vist, eller indsæt det i feltet dér.`,home:'Har du en hjemmekode?',
+     msg:c=>`Hej Valentin! Jeg vil gerne bruge ${GA[2]}. Min telefons kode er: ${c}`,copy2:'© Valentin (ValentinSTM). Kun personlig brug; må ikke deles eller sælges videre uden tilladelse.'}
+   :{h:GA[1],p:'Aplicația trebuie aprobată de proprietar înainte de a fi folosită pe acest telefon.',code:'Codul acestui telefon:',send:'📤 Trimite cererea',copy:'📋 Copiază',copied:'Copiat!',
+     got:'Ai primit răspunsul? Apasă pe linkul din mesaj sau lipește aici codul primit:',open:'Deschide',bad:'Codul nu se potrivește cu acest telefon.',other:(a,b)=>`Linkul e pentru telefonul ${a}, dar acest telefon/browser are codul ${b}. Deschide linkul în același browser în care a apărut codul ${a} sau lipește-l în căsuța de acolo.`,home:'Ai un cod de acasă?',
+     msg:c=>`Bună, Valentin! Aș vrea să folosesc ${GA[3]}. Codul telefonului meu este: ${c}`,copy2:'© Valentin (ValentinSTM). Doar pentru uz personal; nu se distribuie și nu se vinde mai departe fără acord.'};
+  let T=TX(da);
+  const unlockWith=async(s)=>{s=(s||'').trim().replace(/\s+/g,'');let id=dev,sig=s;if(s.includes('.')){const k=s.indexOf('.');id=s.slice(0,k);sig=s.slice(k+1).replace(/[^A-Za-z0-9_-]/g,'');}
+    id=id.toUpperCase().replace(/[‐-―]/g,'-');
+    if(id!==dev){msg(T.other(id,dev));return false;}if(await verify(sig)){ls.s(LIC,sig);ls.s(KEY,'lic');const g=document.getElementById('gate');if(g)g.remove();return true;}msg(T.bad);return false;};
+  const msg=t=>{const m=document.getElementById('gateMsg');if(m)m.textContent=t;};
+  (async()=>{
+    /* licență deja salvată */
+    const L=ls.g(LIC);if(L&&await verify(L))return;
+    /* link de deblocare: ...#unlock=COD.SEMNATURA */
+    const m=location.hash.match(/unlock=([^&]+)/);
+    const draw=()=>{T=TX(da);const old=document.getElementById('gate');if(old)old.remove();
+    document.body.insertAdjacentHTML('beforeend',`<div id="gate" style="position:fixed;inset:0;z-index:99;background:var(--bg,#f6f3ff);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto"><div class="card" style="max-width:400px;width:100%;text-align:center">
+      <div class="row" style="justify-content:center;gap:6px;margin-bottom:4px"><button class="btn ${da?'sec':''} sm" id="gRo">🇷🇴 Română</button><button class="btn ${da?'':'sec'} sm" id="gDa">🇩🇰 Dansk</button></div>
+      <h2>${T.h}</h2><p>${T.p}</p><p style="margin:6px 0 2px">${T.code}</p><div style="font-size:30px;font-weight:900;letter-spacing:3px;margin-bottom:8px">${dev}</div>
+      <div class="row" style="justify-content:center"><button class="btn" id="gSend">${T.send}</button><button class="btn sec" id="gCopy">${T.copy}</button></div>
+      <p style="margin:14px 0 4px;font-size:15px">${T.got}</p><textarea id="gIn" rows="2" style="width:100%;font-size:14px;border-radius:12px;border:2px solid #c9c3e6;padding:8px"></textarea>
+      <button class="btn ok" style="width:100%;margin-top:8px" id="gOpen">${T.open}</button><p id="gateMsg" style="color:var(--bad);font-weight:800;min-height:1.3em"></p>
+      <details style="margin-top:4px"><summary class="muted" style="font-size:14px;cursor:pointer">${T.home}</summary><input id="gHome" type="password" inputmode="numeric" style="font-size:22px;text-align:center;width:100%;margin-top:6px;border-radius:12px;border:2px solid #c9c3e6;padding:6px"></details>
+      <p class="muted" style="font-size:12px;margin-top:12px">${T.copy2}</p></div></div>`);
+    const text=T.msg(dev);
+    document.getElementById('gRo').onclick=()=>{da=false;draw();};document.getElementById('gDa').onclick=()=>{da=true;draw();};
+    document.getElementById('gSend').onclick=()=>{location.href='mailto:'+OWNER_MAIL+'?subject='+encodeURIComponent(da?GA[2]+': anmodning om adgang '+dev:GA[3]+': cerere de acces '+dev)+'&body='+encodeURIComponent(text);};
+    document.getElementById('gCopy').onclick=async()=>{try{await navigator.clipboard.writeText(text);msg('');document.getElementById('gCopy').textContent=T.copied;}catch(e){document.getElementById('gIn').value=text;}};
+    document.getElementById('gOpen').onclick=()=>{const h=document.getElementById('gHome'),hv=(h&&h.value||'').trim();
+      if(hv&&HOME[hash(hv)]){ls.s(KEY,hash(hv));document.getElementById('gate').remove();return;}
+      const t=document.getElementById('gIn').value,mm=t.match(/unlock=([^&\s]+)/);unlockWith(mm?decodeURIComponent(mm[1]):t);};
+    };draw();
+    if(m){if(await unlockWith(decodeURIComponent(m[1])))history.replaceState(null,'',location.pathname);}
+    window.addEventListener('hashchange',async()=>{const h=location.hash.match(/unlock=([^&]+)/);if(h&&await unlockWith(decodeURIComponent(h[1])))history.replaceState(null,'',location.pathname);});
+  })();
+})();
 </script>
 <script src="diktat.js"></script>
 </body>
